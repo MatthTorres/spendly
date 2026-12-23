@@ -288,6 +288,16 @@
                 android:textColor="@color/texto" />
 
             <Button
+                android:id="@+id/btnPreguntaSeguridad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="🛡 Pregunta de seguridad"
+                android:textColor="@color/texto" />
+
+            <Button
                 android:id="@+id/btnCerrarSesion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -297,14 +307,54 @@
                 android:text="Cerrar sesión"
                 android:textColor="@color/peligro" />
 
+        </LinearLayout>
+
+        <!-- Tarjeta: información legal -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Información"
+                android:textColor="@color/primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
             <Button
                 android:id="@+id/btnTerminosPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="📜 Términos de uso"
+                android:textColor="@color/texto" />
+
+            <Button
+                android:id="@+id/btnPrivacidad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Leer términos de uso"
+                android:text="🔒 Política de privacidad"
+                android:textColor="@color/texto" />
+
+            <Button
+                android:id="@+id/btnSobreNosotros"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="ℹ️ Sobre nosotros"
                 android:textColor="@color/texto" />
         </LinearLayout>
     </LinearLayout>

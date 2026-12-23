@@ -94,6 +94,16 @@
                 android:textSize="16sp" />
 
             <Button
+                android:id="@+id/btnOlvidePass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@android:color/transparent"
+                android:text="¿Olvidaste tu contraseña?"
+                android:textColor="@color/acento"
+                android:textSize="14sp" />
+
+            <Button
                 android:id="@+id/btnIrARegistro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

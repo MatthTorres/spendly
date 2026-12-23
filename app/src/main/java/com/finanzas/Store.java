@@ -32,6 +32,8 @@ public class Store {
         public String correo;
         public String nombre;
         public String password;
+        public String pregunta = "";
+        public String respuesta = "";
     }
 
     public static void init(Context c) {
@@ -96,6 +98,8 @@ public class Store {
                 u.correo = o.getString("correo");
                 u.nombre = o.getString("nombre");
                 u.password = o.getString("password");
+                u.pregunta = o.optString("pregunta", "");
+                u.respuesta = o.optString("respuesta", "");
                 list.add(u);
             }
         } catch (Exception e) {
@@ -112,6 +116,8 @@ public class Store {
                 o.put("correo", u.correo);
                 o.put("nombre", u.nombre);
                 o.put("password", u.password);
+                o.put("pregunta", u.pregunta == null ? "" : u.pregunta);
+                o.put("respuesta", u.respuesta == null ? "" : u.respuesta);
                 arr.put(o);
             }
         } catch (Exception e) {
@@ -142,6 +148,49 @@ public class Store {
         return u.password.equals(hashPassword(u.correo, pass));
     }
 
+
+    // ---- Recuperación de contraseña ----
+    public static final String[] PREGUNTAS = {
+        "¿Nombre de tu primera mascota?",
+        "¿Nombre de tu ciudad de nacimiento?",
+        "¿Nombre de tu escuela favorita?",
+        "¿Nombre de tu mejor amigo de la infancia?",
+        "¿Cómo se llama tu madre?"
+    };
+
+    public static String hashRespuesta(String correo, String resp) {
+        return hashPassword(correo, resp == null ? "" : resp.trim().toLowerCase());
+    }
+
+    public static String obtenerPregunta(String correo) {
+        Usuario u = findUser(correo);
+        if (u == null) return null;
+        return u.pregunta == null ? "" : u.pregunta;
+    }
+
+    public static void guardarPregunta(String pregunta, String respuesta) {
+        Usuario u = findUser(getSession());
+        if (u == null) return;
+        u.pregunta = pregunta;
+        u.respuesta = hashRespuesta(u.correo, respuesta);
+        saveUser(u);
+    }
+
+    // null = todo bien, o mensaje de error
+    public static String recuperarContrasena(String correo, String respuesta, String nueva) {
+        Usuario u = findUser(correo);
+        if (u == null) return "No existe ninguna cuenta con ese correo";
+        if (u.pregunta == null || u.pregunta.isEmpty()) {
+            return "Esa cuenta no tiene pregunta de seguridad configurada";
+        }
+        if (!u.respuesta.equals(hashRespuesta(correo, respuesta))) {
+            return "La respuesta es incorrecta";
+        }
+        if (nueva == null || nueva.isEmpty()) return "Escribe una contraseña nueva";
+        u.password = hashPassword(correo, nueva);
+        saveUser(u);
+        return null;
+    }
 
     // ---- Gastos (aislados por usuario) ----
     private static String scopeKey(String user, String key) {

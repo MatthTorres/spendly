@@ -211,6 +211,10 @@ public class MainActivity extends Activity {
         btnTogglePass.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { alternarContrasena(etPassword); }
         });
+        Button btnOlvidePass = (Button) findViewById(R.id.btnOlvidePass);
+        btnOlvidePass.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoRecuperarContrasena(); }
+        });
         btnIrARegistro.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showRegister(); }
         });
@@ -281,6 +285,10 @@ public class MainActivity extends Activity {
         String[] monedasReg = {"USD", "COP", "MXN", "$", "€"};
         ArrayAdapter<String> aMonReg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, monedasReg);
         spMonedaRegistro.setAdapter(aMonReg);
+        final Spinner spPregunta = (Spinner) findViewById(R.id.spinnerPregunta);
+        ArrayAdapter<String> aPreg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.PREGUNTAS);
+        spPregunta.setAdapter(aPreg);
+        final EditText etRespuesta = (EditText) findViewById(R.id.etRespuesta);
         Button btnTogglePassReg = (Button) findViewById(R.id.btnTogglePassReg);
         btnTogglePassReg.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { alternarContrasena(etPasswordRegistro); }
@@ -302,10 +310,17 @@ public class MainActivity extends Activity {
                     toast("El correo ya está registrado");
                     return;
                 }
+                String respuesta = etRespuesta.getText().toString().trim();
+                if (respuesta.isEmpty()) {
+                    toast("Responde la pregunta de seguridad (te servirá para recuperar tu contraseña)");
+                    return;
+                }
                 Usuario u = new Usuario();
                 u.correo = correo;
                 u.nombre = nombre;
-                u.password = pass;
+                u.password = Store.hashPassword(correo, pass);
+                u.pregunta = (String) spPregunta.getSelectedItem();
+                u.respuesta = Store.hashRespuesta(correo, respuesta);
                 Store.saveUser(u);
                 Store.setSession(u.correo);
                 Store.setNombreUsuario(nombre);
@@ -378,9 +393,21 @@ public class MainActivity extends Activity {
                         .show();
             }
         });
+        Button btnPreguntaSeguridad = (Button) findViewById(R.id.btnPreguntaSeguridad);
+        btnPreguntaSeguridad.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoPreguntaSeguridad(); }
+        });
         Button btnTerminosPerfil = (Button) findViewById(R.id.btnTerminosPerfil);
         btnTerminosPerfil.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { mostrarTerminos(); }
+        });
+        Button btnPrivacidad = (Button) findViewById(R.id.btnPrivacidad);
+        btnPrivacidad.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarTexto("Política de privacidad", TEXTO_PRIVACIDAD); }
+        });
+        Button btnSobreNosotros = (Button) findViewById(R.id.btnSobreNosotros);
+        btnSobreNosotros.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarTexto("Sobre nosotros", TEXTO_SOBRE); }
         });
 
         // ---- Datos de la cuenta ----
@@ -836,6 +863,31 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    private static final String TEXTO_PRIVACIDAD =
+            "POLÍTICA DE PRIVACIDAD — Mi Bolsillo\n\n" +
+            "1. Qué datos guardamos\n" +
+            "Solo los que tú introduces: nombre de usuario, correo, contraseña (guardada como hash SHA-256, nunca en texto plano), pregunta y respuesta de seguridad (también hasheadas) y tus gastos con sus montos, fechas, tipos, moneda y tema.\n\n" +
+            "2. Dónde se guardan\n" +
+            "En el almacenamiento privado de tu teléfono. La app no tiene servidores propios. Si activas la sincronización opcional, los datos se copian a TU repositorio privado de GitHub; el token que introduces solo se queda en tu teléfono y no se sube a ningún repositorio.\n\n" +
+            "3. Qué no hacemos\n" +
+            "Sin publicidad, sin rastreo, sin analíticas y sin venta de datos. No enviamos nada a servidores del desarrollador ni compartimos información con terceros.\n\n" +
+            "4. Responsabilidad\n" +
+            "Eres responsable de cuidar tu contraseña y tu respuesta de seguridad. Si las olvidas y no tienes pregunta de seguridad configurada, no será posible recuperar la cuenta.\n\n" +
+            "5. Cambios y contacto\n" +
+            "Puedes dejar de usar la app en cualquier momento; al desinstalarla se eliminan todos los datos locales. Dudas o sugerencias: abre un issue en github.com/MatthTorres/mi-bolsillo.\n\n" +
+            "Última actualización: diciembre de 2026.";
+
+    private static final String TEXTO_SOBRE =
+            "SOBRE NOSOTROS — Mi Bolsillo\n\n" +
+            "Mi Bolsillo es una aplicación independiente y de código abierto para anotar gastos diarios desde el celular y dejar atrás la hoja de cálculo.\n\n" +
+            "• Licencia: MIT (código abierto)\n" +
+            "• Código fuente: github.com/MatthTorres/mi-bolsillo\n" +
+            "• Sin publicidad, sin cuentas en la nube obligatorias y sin rastreo.\n" +
+            "• Tus datos siempre en tu teléfono, con respaldo opcional en tu GitHub.\n\n" +
+            "¿Por qué existe? Porque anotar gastos debería tomar segundos, no una tarde frente a la computadora.\n\n" +
+            "¿Sugerencias o errores? Abre un issue en el repositorio de GitHub y lo revisamos.\n\n" +
+            "Gracias por usar Mi Bolsillo 💚.";
+
     private static final String TEXTO_TERMINOS =
             "TÉRMINOS DE USO — Mi Bolsillo\n\n" +
             "1. Uso de la app\n" +
@@ -861,17 +913,180 @@ public class MainActivity extends Activity {
             "Última actualización: diciembre de 2026.";
 
     private void mostrarTerminos() {
+        mostrarTexto("Términos de uso", TEXTO_TERMINOS);
+    }
+
+    private void mostrarTexto(String titulo, String cuerpo) {
         ScrollView sv = new ScrollView(this);
         TextView tv = new TextView(this);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         tv.setPadding(pad, pad, pad, pad);
         tv.setTextSize(14);
-        tv.setText(TEXTO_TERMINOS);
+        tv.setTextColor(getResources().getColor(R.color.texto));
+        tv.setText(cuerpo);
         sv.addView(tv);
         new AlertDialog.Builder(this)
-                .setTitle("Términos de uso")
+                .setTitle(titulo)
                 .setView(sv)
                 .setPositiveButton("Cerrar", null)
+                .show();
+    }
+
+    private void dialogoRecuperarContrasena() {
+        final EditText campoCorreo = new EditText(this);
+        campoCorreo.setHint("Correo de tu cuenta");
+        campoCorreo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        LinearLayout env = new LinearLayout(this);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        env.addView(campoCorreo, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this)
+                .setTitle("Recuperar contraseña")
+                .setMessage("Te haremos la pregunta de seguridad que elegiste al registrarte.")
+                .setView(env)
+                .setPositiveButton("Siguiente", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String correo = campoCorreo.getText().toString().trim();
+                        String pregunta = Store.obtenerPregunta(correo);
+                        if (pregunta == null) {
+                            toast("No existe ninguna cuenta con ese correo");
+                            return;
+                        }
+                        if (pregunta.isEmpty()) {
+                            toast("Esa cuenta no tiene pregunta de seguridad configurada");
+                            return;
+                        }
+                        dialogoResponderRecuperacion(correo, pregunta);
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void dialogoResponderRecuperacion(final String correo, String pregunta) {
+        TextView tvPregunta = new TextView(this);
+        tvPregunta.setText(pregunta);
+        tvPregunta.setTextColor(getResources().getColor(R.color.texto));
+        tvPregunta.setPadding(0, 0, 0, dp(8));
+
+        final EditText resp = new EditText(this);
+        resp.setHint("Tu respuesta");
+        final EditText nueva = new EditText(this);
+        nueva.setHint("Nueva contraseña");
+        nueva.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText repetir = new EditText(this);
+        repetir.setHint("Repite la nueva contraseña");
+        repetir.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText[] claves = {nueva, repetir};
+
+        LinearLayout env = new LinearLayout(this);
+        env.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        env.addView(tvPregunta, lp);
+        env.addView(resp, lp);
+        env.addView(nueva, lp);
+        env.addView(repetir, lp);
+
+        Button ver = new Button(this);
+        ver.setText("👁 Mostrar contraseñas");
+        ver.setBackgroundResource(R.drawable.bg_boton_secundario);
+        ver.setTextColor(getResources().getColor(R.color.texto));
+        ver.setElevation(0);
+        ver.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean oculto = claves[0].getTransformationMethod() != null;
+                for (int i = 0; i < claves.length; i++) {
+                    EditText c = claves[i];
+                    if (oculto) {
+                        c.setTransformationMethod(null);
+                    } else {
+                        c.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                    }
+                    c.setSelection(c.getText().length());
+                }
+            }
+        });
+        env.addView(ver, lp);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Nueva contraseña")
+                .setView(env)
+                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String r = resp.getText().toString();
+                        String n = nueva.getText().toString();
+                        String rep = repetir.getText().toString();
+                        if (r.isEmpty() || n.isEmpty() || rep.isEmpty()) {
+                            toast("Completa todos los campos");
+                            return;
+                        }
+                        if (!n.equals(rep)) {
+                            toast("Las contraseñas nuevas no coinciden");
+                            return;
+                        }
+                        String err = Store.recuperarContrasena(correo, r, n);
+                        if (err != null) {
+                            toast(err);
+                            return;
+                        }
+                        toast("Contraseña actualizada. Ya puedes iniciar sesión.");
+                        etCorreo.setText(correo);
+                        etPassword.setText(n);
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void dialogoPreguntaSeguridad() {
+        final Spinner sp = new Spinner(this);
+        ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.PREGUNTAS);
+        sp.setAdapter(a);
+        String actual = Store.obtenerPregunta(Store.getSession());
+        if (actual != null) {
+            for (int i = 0; i < Store.PREGUNTAS.length; i++) {
+                if (Store.PREGUNTAS[i].equals(actual)) { sp.setSelection(i); break; }
+            }
+        }
+        final EditText resp = new EditText(this);
+        resp.setHint("Tu respuesta");
+        LinearLayout env = new LinearLayout(this);
+        env.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        TextView aviso = new TextView(this);
+        aviso.setText("Si tu cuenta aún no tiene pregunta, configúrala aquí para poder recuperar tu contraseña.");
+        aviso.setTextColor(getResources().getColor(R.color.texto_suave));
+        aviso.setPadding(0, 0, 0, dp(8));
+        env.addView(aviso, lp);
+        env.addView(sp, lp);
+        env.addView(resp, lp);
+        new AlertDialog.Builder(this)
+                .setTitle("Pregunta de seguridad")
+                .setView(env)
+                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String r = resp.getText().toString().trim();
+                        if (r.isEmpty()) {
+                            toast("Escribe tu respuesta");
+                            return;
+                        }
+                        Store.guardarPregunta((String) sp.getSelectedItem(), r);
+                        toast("Pregunta de seguridad guardada");
+                        if (GitHub.isConfigured()) {
+                            syncEnHilo(new SyncTask() {
+                                public String run() { return Store.pushUsuarios(); }
+                            }, null);
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
                 .show();
     }
 
