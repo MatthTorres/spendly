@@ -7,11 +7,14 @@ import android.app.TimePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -31,6 +34,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     private FrameLayout contenedor;
+    private LinearLayout barraMenu;
     private EditText etCorreo;
     private EditText etPassword;
     private EditText etNombreRegistro;
@@ -55,9 +59,11 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         contenedor = (FrameLayout) findViewById(R.id.contenedor);
+        barraMenu = (LinearLayout) findViewById(R.id.barraMenu);
         Store.init(this);
+        configurarMenu();
         if (Store.isLoggedIn()) {
-            showPerfil();
+            showInicio();
         } else {
             showLogin();
         }
@@ -69,9 +75,84 @@ public class MainActivity extends Activity {
         contenedor.addView(vista);
     }
 
+    // ---- Menú inferior ----
+    private void configurarMenu() {
+        findViewById(R.id.tabInicio).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showInicio(); }
+        });
+        findViewById(R.id.tabGasto).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAddGasto(); }
+        });
+        findViewById(R.id.tabGastos).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showLista(); }
+        });
+        findViewById(R.id.tabAjustes).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAjustes(); }
+        });
+    }
+
+    private void mostrarBarra(boolean visible) {
+        barraMenu.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    private void resaltarTab(int cual) {
+        int[] ids = {R.id.tabInicio, R.id.tabGasto, R.id.tabGastos, R.id.tabAjustes};
+        for (int i = 0; i < ids.length; i++) {
+            LinearLayout tab = (LinearLayout) findViewById(ids[i]);
+            if (i == cual) {
+                tab.setBackgroundResource(R.drawable.bg_tab_activo);
+            } else {
+                tab.setBackground(null);
+            }
+            TextView etiqueta = (TextView) tab.getChildAt(1);
+            int color = (i == cual)
+                    ? getResources().getColor(R.color.primario)
+                    : getResources().getColor(R.color.texto_suave);
+            etiqueta.setTextColor(color);
+        }
+    }
+
+    // ---- Inicio (resumen) ----
+    private void showInicio() {
+        setContent(R.layout.inicio);
+        mostrarBarra(true);
+        resaltarTab(0);
+
+        TextView tvSaludo = (TextView) findViewById(R.id.tvSaludo);
+        tvSaludo.setText("Hola, " + Store.getNombreUsuario() + " 👋");
+
+        List<Gasto> gastos = Store.loadGastos();
+        double total = 0;
+        for (Gasto g : gastos) total += g.monto;
+
+        TextView tvTotal = (TextView) findViewById(R.id.tvHomeTotal);
+        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
+
+        TextView tvConteo = (TextView) findViewById(R.id.tvHomeConteo);
+        tvConteo.setText(gastos.size() + (gastos.size() == 1 ? " gasto registrado" : " gastos registrados"));
+
+        TextView tvEstado = (TextView) findViewById(R.id.tvHomeEstado);
+        if (GitHub.isConfigured()) {
+            tvEstado.setText("✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+        } else {
+            tvEstado.setText("⚪ sin respaldo todavía");
+        }
+
+        findViewById(R.id.btnInicioAnadir).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAddGasto(); }
+        });
+        findViewById(R.id.btnInicioVer).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showLista(); }
+        });
+        findViewById(R.id.btnInicioAjustes).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAjustes(); }
+        });
+    }
+
     // ---- Login ----
     private void showLogin() {
         setContent(R.layout.login);
+        mostrarBarra(false);
         etCorreo = (EditText) findViewById(R.id.etCorreo);
         etPassword = (EditText) findViewById(R.id.etPassword);
         Button btnIniciar = (Button) findViewById(R.id.btnIniciar);
@@ -116,7 +197,7 @@ public class MainActivity extends Activity {
                                     return;
                                 }
                                 toast("Sesión iniciada");
-                                showPerfil();
+                                showInicio();
                             }
                         });
                     }
@@ -128,6 +209,7 @@ public class MainActivity extends Activity {
     // ---- Registro ----
     private void showRegister() {
         setContent(R.layout.register);
+        mostrarBarra(false);
         etNombreRegistro = (EditText) findViewById(R.id.etNombreRegistro);
         etCorreoRegistro = (EditText) findViewById(R.id.etCorreoRegistro);
         etPasswordRegistro = (EditText) findViewById(R.id.etPasswordRegistro);
@@ -161,7 +243,7 @@ public class MainActivity extends Activity {
                 Store.saveUser(u);
                 Store.setSession(u.correo);
                 toast("Cuenta creada");
-                showPerfil();
+                showInicio();
                 if (GitHub.isConfigured()) {
                     syncEnHilo(new SyncTask() {
                         public String run() { return Store.pushAll(); }
@@ -172,16 +254,16 @@ public class MainActivity extends Activity {
     }
 
 
-    // ---- Perfil de personalización ----
-    private void showPerfil() {
-        setContent(R.layout.perfil);
+    // ---- Ajustes ----
+    private void showAjustes() {
+        setContent(R.layout.ajustes);
+        mostrarBarra(true);
+        resaltarTab(3);
         etNombreUsuario = (EditText) findViewById(R.id.etNombreUsuario);
         spinnerTipoPorDefecto = (Spinner) findViewById(R.id.spinnerTipoPorDefecto);
         spinnerMoneda = (Spinner) findViewById(R.id.spinnerMoneda);
         spinnerTema = (Spinner) findViewById(R.id.spinnerTema);
         Button btnGuardarPerfil = (Button) findViewById(R.id.btnGuardarPerfil);
-        Button btnAnadirGasto = (Button) findViewById(R.id.btnAnadirGasto);
-        Button btnMisGastos = (Button) findViewById(R.id.btnMisGastos);
         Button btnCerrarSesion = (Button) findViewById(R.id.btnCerrarSesion);
 
         ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.TIPOS);
@@ -214,12 +296,6 @@ public class MainActivity extends Activity {
 
         btnGuardarPerfil.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { savePerfil(); }
-        });
-        btnAnadirGasto.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { showAddGasto(); }
-        });
-        btnMisGastos.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { showLista(); }
         });
         btnCerrarSesion.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -392,6 +468,8 @@ public class MainActivity extends Activity {
     // ---- Formulario de gasto ----
     private void showAddGasto() {
         setContent(R.layout.add_gasto);
+        mostrarBarra(true);
+        resaltarTab(1);
         etMonto = (EditText) findViewById(R.id.etMonto);
         etFecha = (EditText) findViewById(R.id.etFecha);
         etHora = (EditText) findViewById(R.id.etHora);
@@ -491,24 +569,51 @@ public class MainActivity extends Activity {
     // ---- Lista de gastos ----
     private void showLista() {
         setContent(R.layout.lista);
+        mostrarBarra(true);
+        resaltarTab(2);
         listGastos = (ListView) findViewById(R.id.listGastos);
         tvTotal = (TextView) findViewById(R.id.tvTotal);
         Button btnAnadir = (Button) findViewById(R.id.btnAnadir);
 
         List<Gasto> gastos = Store.loadGastos();
-        ArrayList<String> items = new ArrayList<String>();
         double total = 0;
-        for (Gasto g : gastos) {
-            items.add(g.nombre + " - " + g.tipo + " - " + String.format(Locale.US, "%.2f", g.monto) + " " + Store.getMoneda());
-            total += g.monto;
-        }
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, items);
-        listGastos.setAdapter(adapter);
-        tvTotal.setText("Total: " + String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
+        for (Gasto g : gastos) total += g.monto;
+        listGastos.setAdapter(new GastoAdapter(gastos));
+        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
 
         btnAnadir.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showAddGasto(); }
         });
+    }
+
+    // ---- Adaptador de la lista de gastos ----
+    private class GastoAdapter extends BaseAdapter {
+        private final List<Gasto> datos;
+
+        GastoAdapter(List<Gasto> d) {
+            datos = d;
+        }
+
+        public int getCount() { return datos.size(); }
+
+        public Object getItem(int i) { return datos.get(i); }
+
+        public long getItemId(int i) { return datos.get(i).id; }
+
+        public View getView(int i, View convertView, ViewGroup parent) {
+            View v = convertView;
+            if (v == null) {
+                v = getLayoutInflater().inflate(R.layout.fila_gasto, parent, false);
+            }
+            Gasto g = datos.get(i);
+            TextView nombre = (TextView) v.findViewById(R.id.tvFilaNombre);
+            TextView detalle = (TextView) v.findViewById(R.id.tvFilaDetalle);
+            TextView monto = (TextView) v.findViewById(R.id.tvFilaMonto);
+            nombre.setText(g.nombre);
+            detalle.setText(g.tipo + " · " + fmtFecha(g.fecha) + " " + fmtHora(g.hora));
+            monto.setText(String.format(Locale.US, "%.2f", g.monto) + " " + Store.getMoneda());
+            return v;
+        }
     }
 
     // ---- Helpers de formato ----

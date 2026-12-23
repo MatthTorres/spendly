@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ajustes"
+            android:textColor="@color/texto"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <!-- Tarjeta: perfil -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tu perfil"
+                android:textColor="@color/primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Nombre"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <EditText
+                android:id="@+id/etNombreUsuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:hint="Tu nombre"
+                android:inputType="text"
+                android:padding="12dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/texto_suave" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Tipo de gasto por defecto"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <Spinner
+                android:id="@+id/spinnerTipoPorDefecto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Moneda"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <Spinner
+                android:id="@+id/spinnerMoneda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Tema"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <Spinner
+                android:id="@+id/spinnerTema"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <Button
+                android:id="@+id/btnGuardarPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_boton_primario"
+                android:elevation="0dp"
+                android:text="Guardar cambios"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- Tarjeta: GitHub -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Respaldo en GitHub (opcional)"
+                android:textColor="@color/primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Si tu celular se pierde, tus datos quedan guardados en una cuenta privada de GitHub."
+                android:textColor="@color/texto_suave"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGhEstado"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Estado: sin respaldo todavía"
+                android:textColor="@color/acento"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Token de GitHub"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <EditText
+                android:id="@+id/etGhToken"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:hint="Pega tu token (empieza con ghp_)"
+                android:inputType="textPassword"
+                android:padding="12dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/texto_suave" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Repositorio"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <EditText
+                android:id="@+id/etGhRepo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:hint="Ejemplo: tu-usuario/mis-finanzas"
+                android:inputType="text"
+                android:padding="12dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/texto_suave" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Rama (avanzado)"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <EditText
+                android:id="@+id/etGhBranch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:hint="Déjalo vacío si no sabes qué es"
+                android:inputType="text"
+                android:padding="12dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/texto_suave" />
+
+            <Button
+                android:id="@+id/btnGhProbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_boton_primario"
+                android:elevation="0dp"
+                android:text="Paso 1: Probar y guardar"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnGhSubir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="Paso 2: Subir mis datos"
+                android:textColor="@color/texto" />
+
+            <Button
+                android:id="@+id/btnGhBajar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="Paso 3: Descargar mis datos"
+                android:textColor="@color/texto" />
+        </LinearLayout>
+
+        <!-- Tarjeta: cuenta -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cuenta"
+                android:textColor="@color/primario"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCerrarSesion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_boton_peligro"
+                android:elevation="0dp"
+                android:text="Cerrar sesión"
+                android:textColor="@color/peligro" />
+
+            <Button
+                android:id="@+id/btnTerminosPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="Leer términos de uso"
+                android:textColor="@color/texto" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
