@@ -223,9 +223,22 @@ public class MainActivity extends Activity {
         });
         btnCerrarSesion.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Store.logout();
-                showLogin();
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Cerrar sesión")
+                        .setMessage("¿Quieres salir de tu cuenta? Tus datos quedan guardados en el teléfono.")
+                        .setPositiveButton("Cerrar sesión", new DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                Store.logout();
+                                showLogin();
+                            }
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
             }
+        });
+        Button btnTerminosPerfil = (Button) findViewById(R.id.btnTerminosPerfil);
+        btnTerminosPerfil.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarTerminos(); }
         });
 
         // ---- Sincronización con GitHub ----
@@ -238,6 +251,12 @@ public class MainActivity extends Activity {
         etGhToken.setText(Store.prefsString("gh_token", ""));
         etGhRepo.setText(Store.prefsString("gh_repo", ""));
         etGhBranch.setText(Store.prefsString("gh_branch", ""));
+        final TextView tvGhEstado = (TextView) findViewById(R.id.tvGhEstado);
+        if (GitHub.isConfigured()) {
+            tvGhEstado.setText("Estado: ✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+        } else {
+            tvGhEstado.setText("Estado: ⚪ sin respaldo todavía");
+        }
 
         btnGhProbar.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -249,7 +268,11 @@ public class MainActivity extends Activity {
                 toast("Probando conexión...");
                 syncEnHilo(new SyncTask() {
                     public String run() { return GitHub.testConnection(); }
-                }, "Conexión con GitHub correcta");
+                }, "Conexión correcta. Ahora pulsa el Paso 2: Subir mis datos", new Runnable() {
+                    public void run() {
+                        tvGhEstado.setText("Estado: ✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+                    }
+                });
             }
         });
         btnGhSubir.setOnClickListener(new View.OnClickListener() {
@@ -272,10 +295,19 @@ public class MainActivity extends Activity {
                     toast("Pega el token y el repositorio");
                     return;
                 }
-                toast("Descargando datos...");
-                syncEnHilo(new SyncTask() {
-                    public String run() { return Store.pullAll(); }
-                }, "Datos descargados de GitHub");
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Descargar datos")
+                        .setMessage("Esto REEMPLAZA los gastos y el perfil de este teléfono con los que tengas en GitHub. Solo hazlo si quieres recuperar una copia. ¿Continuar?")
+                        .setPositiveButton("Sí, descargar", new DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                toast("Descargando datos...");
+                                syncEnHilo(new SyncTask() {
+                                    public String run() { return Store.pullAll(); }
+                                }, "Datos descargados de GitHub");
+                            }
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
             }
         });
 
@@ -311,6 +343,10 @@ public class MainActivity extends Activity {
     }
 
     private void syncEnHilo(final SyncTask task, final String okMsg) {
+        syncEnHilo(task, okMsg, null);
+    }
+
+    private void syncEnHilo(final SyncTask task, final String okMsg, final Runnable onOk) {
         new Thread(new Runnable() {
             public void run() {
                 String err = null;
@@ -322,8 +358,12 @@ public class MainActivity extends Activity {
                 final String e = err;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (e != null) toast(e);
-                        else if (okMsg != null) toast(okMsg);
+                        if (e != null) {
+                            toast(e);
+                        } else {
+                            if (okMsg != null) toast(okMsg);
+                            if (onOk != null) onOk.run();
+                        }
                     }
                 });
             }
