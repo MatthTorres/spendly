@@ -30,6 +30,19 @@
         android:hint="Contraseña"
         android:inputType="textPassword" />
 
+    <CheckBox
+        android:id="@+id/cbAceptaTerminos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Acepto los Términos de uso" />
+
+    <Button
+        android:id="@+id/btnVerTerminos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Leer términos de uso" />
+
     <Button
         android:id="@+id/btnCrearCuenta"
         android:layout_width="match_parent"

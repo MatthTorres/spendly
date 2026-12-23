@@ -1,15 +1,19 @@
 package com.finanzas;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -71,8 +75,12 @@ public class MainActivity extends Activity {
         etPassword = (EditText) findViewById(R.id.etPassword);
         Button btnIniciar = (Button) findViewById(R.id.btnIniciar);
         Button btnIrARegistro = (Button) findViewById(R.id.btnIrARegistro);
+        Button btnTerminos = (Button) findViewById(R.id.btnTerminos);
         btnIrARegistro.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showRegister(); }
+        });
+        btnTerminos.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarTerminos(); }
         });
         btnIniciar.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -122,7 +130,12 @@ public class MainActivity extends Activity {
         etNombreRegistro = (EditText) findViewById(R.id.etNombreRegistro);
         etCorreoRegistro = (EditText) findViewById(R.id.etCorreoRegistro);
         etPasswordRegistro = (EditText) findViewById(R.id.etPasswordRegistro);
+        final CheckBox cbAceptaTerminos = (CheckBox) findViewById(R.id.cbAceptaTerminos);
         Button btnCrearCuenta = (Button) findViewById(R.id.btnCrearCuenta);
+        Button btnVerTerminos = (Button) findViewById(R.id.btnVerTerminos);
+        btnVerTerminos.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarTerminos(); }
+        });
         btnCrearCuenta.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String nombre = etNombreRegistro.getText().toString().trim();
@@ -130,6 +143,10 @@ public class MainActivity extends Activity {
                 String pass = etPasswordRegistro.getText().toString();
                 if (nombre.isEmpty() || correo.isEmpty() || pass.isEmpty()) {
                     toast("Completa nombre, correo y contraseña");
+                    return;
+                }
+                if (!cbAceptaTerminos.isChecked()) {
+                    toast("Debes aceptar los Términos de uso");
                     return;
                 }
                 if (Store.findUser(correo) != null) {
@@ -260,6 +277,28 @@ public class MainActivity extends Activity {
                 }, "Datos descargados de GitHub");
             }
         });
+
+        // Aviso único para activar la sincronización
+        if (!GitHub.isConfigured() && Store.prefsString("gh_aviso", "").isEmpty()) {
+            Store.setPrefsString("gh_aviso", "1");
+            final ScrollView svPerfil = (ScrollView) contenedor.getChildAt(0);
+            new AlertDialog.Builder(this)
+                    .setTitle("Respalda tus datos")
+                    .setMessage("Puedes sincronizar tus usuarios, perfil y gastos con un repositorio privado de GitHub, para no perderlos si cambias de celular. Configúralo en la sección Sincronización con GitHub, más abajo.")
+                    .setPositiveButton("Ir allí", new DialogInterface.OnClickListener() {
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            if (svPerfil != null) {
+                                svPerfil.post(new Runnable() {
+                                    public void run() {
+                                        svPerfil.smoothScrollTo(0, etGhToken.getTop());
+                                    }
+                                });
+                            }
+                        }
+                    })
+                    .setNegativeButton("Ahora no", null)
+                    .show();
+        }
     }
 
     private void guardarConfigGh(EditText t, EditText r, EditText b) {
@@ -440,6 +479,45 @@ public class MainActivity extends Activity {
     private static String fmtHora(long millis) {
         SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
         return f.format(new Date(millis));
+    }
+
+    private static final String TEXTO_TERMINOS =
+            "TÉRMINOS DE USO — Mi Bolsillo\n\n" +
+            "1. Uso de la app\n" +
+            "Mi Bolsillo es una herramienta personal y gratuita para anotar tus gastos diarios. " +
+            "No tiene publicidad, no vende datos y no realiza cobros.\n\n" +
+            "2. Tus datos\n" +
+            "Tus gastos, perfil y usuarios se guardan localmente en tu teléfono. " +
+            "Si activas la sincronización con GitHub, además se copian a tu propio repositorio privado. " +
+            "Ningún dato se envía a servidores del desarrollador.\n\n" +
+            "3. Cuentas y contraseñas\n" +
+            "Eres responsable de mantener tus credenciales. Las contraseñas se almacenan con hash SHA-256, " +
+            "nunca en texto plano. No existe recuperación de contraseña: si la olvidas, deberás crear una cuenta nueva.\n\n" +
+            "4. Sincronización con GitHub (opcional)\n" +
+            "Requiere un token personal y un repositorio privado tuyos. El uso de GitHub está sujeto a sus propios " +
+            "términos y condiciones. Si hay cambios en el mismo dato desde dos lugares, prevalece el último guardado.\n\n" +
+            "5. Responsabilidad\n" +
+            "Los montos y registros son introducidos por ti. La app no ofrece asesoría financiera, presupuestos " +
+            "ni recomendaciones de inversión.\n\n" +
+            "6. Cambios en estos términos\n" +
+            "Pueden actualizarse en futuras versiones de la app. El uso continuo implica la aceptación de la versión vigente.\n\n" +
+            "7. Licencia\n" +
+            "Código abierto bajo licencia MIT: github.com/MatthTorres/mi-bolsillo\n\n" +
+            "Última actualización: diciembre de 2026.";
+
+    private void mostrarTerminos() {
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad, pad, pad);
+        tv.setTextSize(14);
+        tv.setText(TEXTO_TERMINOS);
+        sv.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle("Términos de uso")
+                .setView(sv)
+                .setPositiveButton("Cerrar", null)
+                .show();
     }
 
     private void toast(String msg) {

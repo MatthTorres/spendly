@@ -3,7 +3,7 @@
 **App Android para anotar tus gastos diarios desde el celular.** Olvídate de la hoja de cálculo: registra en segundos cuánto gastaste, en qué y cuándo, con tu propio perfil y tus propios datos.
 
 ![API 24+](https://img.shields.io/badge/API-24%2B-brightgreen.svg)
-![Versión](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![Versión](https://img.shields.io/badge/version-1.1.0-blue.svg)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)
 
 ## ✨ Características
@@ -15,6 +15,7 @@
 - **Formulario rápido** — monto, nombre/descripción, tipo, y **fecha y hora automáticas** (editables si hace falta).
 - **Lista y total** — consulta todos tus gastos y el total acumulado.
 - **Sincronización con GitHub** *(opcional)* — guarda usuarios, perfil y gastos en un repositorio privado y úsalo desde varios dispositivos.
+- **Términos de uso integrados** — consultables desde el login, obligatorios al registrarse, con aviso para activar la sincronización.
 - **Funciona sin internet** — los datos se guardan localmente; GitHub es solo un respaldo.
 
 ## 📦 Instalación
