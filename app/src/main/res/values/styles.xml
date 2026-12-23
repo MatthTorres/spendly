@@ -8,4 +8,14 @@
         <item name="android:textColorPrimary">@color/texto</item>
         <item name="android:textColorSecondary">@color/texto_suave</item>
     </style>
+
+    <style name="TemaAppClaro" parent="@android:style/Theme.Material.Light">
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:colorPrimary">@color/primario</item>
+        <item name="android:colorAccent">@color/acento</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/texto_suave</item>
+    </style>
 </resources>
+

@@ -245,11 +245,54 @@ public class Store {
     }
 
     public static String getTema() {
-        return prefsString(scope("tema"), "claro");
+        return prefsString(scope("tema"), "automático");
     }
 
     public static void setTema(String v) {
         setPrefsString(scope("tema"), v);
+    }
+
+    // ---- Tipos de gasto personalizados ----
+    public static List<String> getTipos() {
+        List<String> r = new ArrayList<>();
+        for (String t : TIPOS) r.add(t);
+        try {
+            JSONArray arr = new JSONArray(prefsString("tiposExtra", "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                String t = arr.getString(i);
+                if (!t.isEmpty() && !r.contains(t)) r.add(t);
+            }
+        } catch (Exception e) {
+        }
+        return r;
+    }
+
+    public static boolean esTipoPropio(String t) {
+        for (String d : TIPOS) if (d.equals(t)) return false;
+        return true;
+    }
+
+    public static void addTipo(String t) {
+        t = t == null ? "" : t.trim();
+        if (t.isEmpty()) return;
+        List<String> tipos = getTipos();
+        if (tipos.contains(t)) return;
+        JSONArray arr = new JSONArray();
+        try {
+            for (String x : tipos) if (esTipoPropio(x)) arr.put(x);
+            arr.put(t);
+        } catch (Exception e) {
+        }
+        setPrefsString("tiposExtra", arr.toString());
+    }
+
+    public static void removeTipo(String t) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (String x : getTipos()) if (esTipoPropio(x) && !x.equals(t)) arr.put(x);
+        } catch (Exception e) {
+        }
+        setPrefsString("tiposExtra", arr.toString());
     }
 
     // ---- Sincronización con GitHub ----
@@ -275,7 +318,7 @@ public class Store {
             o.put("nombreUsuario", prefsString(scopeKey(correo, "nombreUsuario"), "Usuario"));
             o.put("tipoPorDefecto", prefsString(scopeKey(correo, "tipoPorDefecto"), TIPOS[0]));
             o.put("moneda", prefsString(scopeKey(correo, "moneda"), "USD"));
-            o.put("tema", prefsString(scopeKey(correo, "tema"), "claro"));
+            o.put("tema", prefsString(scopeKey(correo, "tema"), "automático"));
         } catch (Exception e) {
         }
         return o.toString();

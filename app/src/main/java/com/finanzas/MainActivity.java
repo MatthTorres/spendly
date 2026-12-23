@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,25 +51,70 @@ public class MainActivity extends Activity {
     private EditText etFecha;
     private EditText etHora;
     private EditText etNombreDescripcion;
-    private Spinner spinnerTipo;
+    private String tipoSeleccionado;
     private ListView listGastos;
     private TextView tvTotal;
     private Calendar selFecha;
     private Calendar selHora;
+    private static boolean volverAjustes = false;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        String tema = "automático";
+        try {
+            tema = newBase.getSharedPreferences(Store.PREF, Context.MODE_PRIVATE)
+                    .getString("tema", "automático");
+        } catch (Exception e) {
+        }
+        boolean oscuro;
+        if ("oscuro".equals(tema)) {
+            oscuro = true;
+        } else if ("claro".equals(tema)) {
+            oscuro = false;
+        } else {
+            int night = newBase.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK;
+            oscuro = night == Configuration.UI_MODE_NIGHT_YES;
+        }
+        Configuration config = new Configuration(newBase.getResources().getConfiguration());
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | (oscuro ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        super.attachBaseContext(newBase.createConfigurationContext(config));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Store.init(this);
+        aplicarTema();
         setContentView(R.layout.activity_main);
         contenedor = (FrameLayout) findViewById(R.id.contenedor);
         barraMenu = (LinearLayout) findViewById(R.id.barraMenu);
-        Store.init(this);
         configurarMenu();
         if (Store.isLoggedIn()) {
-            showInicio();
+            if (volverAjustes) {
+                volverAjustes = false;
+                showAjustes();
+            } else {
+                showInicio();
+            }
         } else {
             showLogin();
         }
+    }
+
+    private void aplicarTema() {
+        String tema = Store.getTema();
+        boolean oscuro;
+        int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if ("oscuro".equals(tema)) {
+            oscuro = true;
+        } else if ("claro".equals(tema)) {
+            oscuro = false;
+        } else {
+            oscuro = night == Configuration.UI_MODE_NIGHT_YES;
+        }
+        setTheme(oscuro ? R.style.TemaApp : R.style.TemaAppClaro);
     }
 
     private void setContent(int res) {
@@ -189,6 +237,11 @@ public class MainActivity extends Activity {
                         if (ok) {
                             Store.setSession(correo);
                             Store.pullDatos(correo);
+                            String nom = Store.getNombreUsuario();
+                            if ((nom.isEmpty() || nom.equals("Usuario"))
+                                    && u != null && u.nombre != null && !u.nombre.isEmpty()) {
+                                Store.setNombreUsuario(u.nombre);
+                            }
                         }
                         runOnUiThread(new Runnable() {
                             public void run() {
@@ -242,6 +295,7 @@ public class MainActivity extends Activity {
                 u.password = pass;
                 Store.saveUser(u);
                 Store.setSession(u.correo);
+                Store.setNombreUsuario(nombre);
                 toast("Cuenta creada");
                 showInicio();
                 if (GitHub.isConfigured()) {
@@ -266,11 +320,12 @@ public class MainActivity extends Activity {
         Button btnGuardarPerfil = (Button) findViewById(R.id.btnGuardarPerfil);
         Button btnCerrarSesion = (Button) findViewById(R.id.btnCerrarSesion);
 
-        ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.TIPOS);
+        List<String> tiposDisponibles = Store.getTipos();
+        ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, tiposDisponibles);
         spinnerTipoPorDefecto.setAdapter(aTipo);
         int idxTipo = 0;
-        for (int i = 0; i < Store.TIPOS.length; i++) {
-            if (Store.TIPOS[i].equals(Store.getTipoPorDefecto())) { idxTipo = i; break; }
+        for (int i = 0; i < tiposDisponibles.size(); i++) {
+            if (tiposDisponibles.get(i).equals(Store.getTipoPorDefecto())) { idxTipo = i; break; }
         }
         spinnerTipoPorDefecto.setSelection(idxTipo);
 
@@ -333,6 +388,10 @@ public class MainActivity extends Activity {
         } else {
             tvGhEstado.setText("Estado: ⚪ sin respaldo todavía");
         }
+        Button btnGhGuia = (Button) findViewById(R.id.btnGhGuia);
+        btnGhGuia.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { mostrarGuiaGitHub(); }
+        });
 
         btnGhProbar.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -455,12 +514,17 @@ public class MainActivity extends Activity {
         String moneda = (String) spinnerMoneda.getSelectedItem();
         Store.setMoneda(moneda);
         String tema = (String) spinnerTema.getSelectedItem();
+        String temaAntes = Store.getTema();
         Store.setTema(tema);
         toast("Perfil guardado");
         if (GitHub.isConfigured()) {
             syncEnHilo(new SyncTask() {
                 public String run() { return Store.pushPerfil(); }
             }, null);
+        }
+        if (!tema.equals(temaAntes)) {
+            volverAjustes = true;
+            recreate();
         }
     }
 
@@ -474,7 +538,6 @@ public class MainActivity extends Activity {
         etFecha = (EditText) findViewById(R.id.etFecha);
         etHora = (EditText) findViewById(R.id.etHora);
         etNombreDescripcion = (EditText) findViewById(R.id.etNombreDescripcion);
-        spinnerTipo = (Spinner) findViewById(R.id.spinnerTipo);
         Button btnCambiarFecha = (Button) findViewById(R.id.btnCambiarFecha);
         Button btnCambiarHora = (Button) findViewById(R.id.btnCambiarHora);
         Button btnGuardarGasto = (Button) findViewById(R.id.btnGuardarGasto);
@@ -490,14 +553,9 @@ public class MainActivity extends Activity {
         etFecha.setText(fmtFecha(selFecha.getTimeInMillis()));
         etHora.setText(fmtHora(selHora.getTimeInMillis()));
 
-        // tipo con los tipos sugeridos
-        ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.TIPOS);
-        spinnerTipo.setAdapter(aTipo);
-        int idxTipo = 0;
-        for (int i = 0; i < Store.TIPOS.length; i++) {
-            if (Store.TIPOS[i].equals(Store.getTipoPorDefecto())) { idxTipo = i; break; }
-        }
-        spinnerTipo.setSelection(idxTipo);
+        // tipos de gasto como chips personalizables
+        tipoSeleccionado = Store.getTipoPorDefecto();
+        dibujarTipos();
 
         btnCambiarFecha.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -547,7 +605,8 @@ public class MainActivity extends Activity {
             toast("Ingresa el nombre o descripción del gasto");
             return;
         }
-        String tipo = (String) spinnerTipo.getSelectedItem();
+        String tipo = (tipoSeleccionado == null || tipoSeleccionado.isEmpty())
+                ? Store.getTipoPorDefecto() : tipoSeleccionado;
         Gasto g = Store.newGasto();
         g.monto = monto;
         g.fecha = selFecha.getTimeInMillis();
@@ -625,6 +684,130 @@ public class MainActivity extends Activity {
     private static String fmtHora(long millis) {
         SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
         return f.format(new Date(millis));
+    }
+
+    // ---- Chips de tipos de gasto ----
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    private void dibujarTipos() {
+        LinearLayout cont = (LinearLayout) findViewById(R.id.contenedorTipos);
+        if (cont == null) return;
+        cont.removeAllViews();
+        final List<String> tipos = Store.getTipos();
+        if (!tipos.contains(tipoSeleccionado) && !tipos.isEmpty()) {
+            tipoSeleccionado = tipos.get(0);
+        }
+        for (int i = 0; i < tipos.size(); i++) {
+            final String t = tipos.get(i);
+            TextView chip = new TextView(this);
+            chip.setText(t);
+            int pad = dp(14);
+            chip.setPadding(pad, dp(8), pad, dp(8));
+            chip.setTextSize(14);
+            boolean activo = t.equals(tipoSeleccionado);
+            chip.setBackgroundResource(activo ? R.drawable.bg_chip_activo : R.drawable.bg_chip);
+            chip.setTextColor(activo ? Color.WHITE : getResources().getColor(R.color.texto));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = dp(8);
+            cont.addView(chip, lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    tipoSeleccionado = t;
+                    dibujarTipos();
+                }
+            });
+            if (Store.esTipoPropio(t)) {
+                chip.setOnLongClickListener(new View.OnLongClickListener() {
+                    public boolean onLongClick(View v) {
+                        new AlertDialog.Builder(MainActivity.this)
+                                .setTitle("Eliminar tipo")
+                                .setMessage("¿Eliminar el tipo " + t + "?")
+                                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                                    public void onClick(android.content.DialogInterface d, int w) {
+                                        Store.removeTipo(t);
+                                        dibujarTipos();
+                                    }
+                                })
+                                .setNegativeButton("Cancelar", null)
+                                .show();
+                        return true;
+                    }
+                });
+            }
+        }
+        TextView mas = new TextView(this);
+        mas.setText("＋ Nuevo tipo");
+        int pad2 = dp(14);
+        mas.setPadding(pad2, dp(8), pad2, dp(8));
+        mas.setTextSize(14);
+        mas.setBackgroundResource(R.drawable.bg_boton_secundario);
+        mas.setTextColor(getResources().getColor(R.color.primario));
+        LinearLayout.LayoutParams lpMas = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpMas.rightMargin = dp(8);
+        cont.addView(mas, lpMas);
+        mas.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoNuevoTipo(); }
+        });
+    }
+
+    private void dialogoNuevoTipo() {
+        final EditText campo = new EditText(this);
+        campo.setHint("Nombre del tipo (ej: escuela)");
+        LinearLayout env = new LinearLayout(this);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        env.addView(campo, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this)
+                .setTitle("Nuevo tipo de gasto")
+                .setView(env)
+                .setPositiveButton("Agregar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        Store.addTipo(campo.getText().toString());
+                        tipoSeleccionado = campo.getText().toString().trim();
+                        dibujarTipos();
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    // ---- Guía de GitHub ----
+    private static final String GUIA_GITHUB =
+            "CÓMO ACTIVAR EL RESPALDO (guía rápida)\n\n" +
+            "Paso 1 — Crea una cuenta gratis en github.com (si aún no tienes).\n\n" +
+            "Paso 2 — Crea un repositorio privado:\n" +
+            " 1. En github.com pulsa el botón + (arriba a la derecha) y elige New repository.\n" +
+            " 2. Escribe un nombre, por ejemplo: mis-finanzas.\n" +
+            " 3. Marca Private y pulsa Create repository.\n\n" +
+            "Paso 3 — Crea tu token de acceso:\n" +
+            " 1. En github.com entra en tu foto → Settings.\n" +
+            " 2. Menú lateral: Developer settings → Personal access tokens → Tokens (classic).\n" +
+            " 3. Pulsa Generate new token (classic).\n" +
+            " 4. Dale un nombre (ej: mi-bolsillo), marca la casilla repo y pulsa Generate token.\n" +
+            " 5. Copia el token que empieza con ghp_ (solo se muestra una vez).\n\n" +
+            "Paso 4 — Vuelve a esta pantalla y pega el token en Token de GitHub. En Repositorio escribe: tu-usuario/mis-finanzas (el mismo nombre del Paso 2).\n\n" +
+            "Paso 5 — Pulsa en orden: Paso 1 (probar y guardar), luego Paso 2 (subir mis datos).\n\n" +
+            "Listo: cada gasto que guardes se copiará solo a tu repositorio privado.";
+
+    private void mostrarGuiaGitHub() {
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad, pad, pad);
+        tv.setTextSize(14);
+        tv.setTextColor(getResources().getColor(R.color.texto));
+        tv.setText(GUIA_GITHUB);
+        sv.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle("Guía de respaldo")
+                .setView(sv)
+                .setPositiveButton("Entendido", null)
+                .show();
     }
 
     private static final String TEXTO_TERMINOS =

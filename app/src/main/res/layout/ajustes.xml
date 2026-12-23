@@ -134,6 +134,16 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
+            <Button
+                android:id="@+id/btnGhGuia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="📖 Guía paso a paso para activarlo"
+                android:textColor="@color/primario" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
