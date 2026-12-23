@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,7 +45,6 @@ public class MainActivity extends Activity {
     private EditText etNombreRegistro;
     private EditText etCorreoRegistro;
     private EditText etPasswordRegistro;
-    private EditText etNombreUsuario;
     private Spinner spinnerTipoPorDefecto;
     private Spinner spinnerMoneda;
     private Spinner spinnerTema;
@@ -327,7 +327,6 @@ public class MainActivity extends Activity {
         setContent(R.layout.ajustes);
         mostrarBarra(true);
         resaltarTab(3);
-        etNombreUsuario = (EditText) findViewById(R.id.etNombreUsuario);
         spinnerTipoPorDefecto = (Spinner) findViewById(R.id.spinnerTipoPorDefecto);
         spinnerMoneda = (Spinner) findViewById(R.id.spinnerMoneda);
         spinnerTema = (Spinner) findViewById(R.id.spinnerTema);
@@ -361,8 +360,6 @@ public class MainActivity extends Activity {
         }
         spinnerTema.setSelection(idxTema);
 
-        etNombreUsuario.setText(Store.getNombreUsuario());
-
         btnGuardarPerfil.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { savePerfil(); }
         });
@@ -384,6 +381,24 @@ public class MainActivity extends Activity {
         Button btnTerminosPerfil = (Button) findViewById(R.id.btnTerminosPerfil);
         btnTerminosPerfil.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { mostrarTerminos(); }
+        });
+
+        // ---- Datos de la cuenta ----
+        TextView tvCorreoCuenta = (TextView) findViewById(R.id.tvCorreoCuenta);
+        tvCorreoCuenta.setText(Store.getSession());
+        TextView tvNombreCuenta = (TextView) findViewById(R.id.tvNombreCuenta);
+        tvNombreCuenta.setText(Store.getNombreUsuario());
+        Button btnCambiarCorreo = (Button) findViewById(R.id.btnCambiarCorreo);
+        btnCambiarCorreo.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoCambiarCorreo(); }
+        });
+        Button btnCambiarNombre = (Button) findViewById(R.id.btnCambiarNombre);
+        btnCambiarNombre.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoCambiarNombre(); }
+        });
+        Button btnCambiarPassword = (Button) findViewById(R.id.btnCambiarPassword);
+        btnCambiarPassword.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoCambiarContrasena(); }
         });
 
         // ---- Sincronización con GitHub ----
@@ -520,9 +535,6 @@ public class MainActivity extends Activity {
     }
 
     private void savePerfil() {
-        String nombre = etNombreUsuario.getText().toString().trim();
-        if (nombre.isEmpty()) nombre = Store.getNombreUsuario();
-        Store.setNombreUsuario(nombre);
         String tipo = (String) spinnerTipoPorDefecto.getSelectedItem();
         Store.setTipoPorDefecto(tipo);
         String moneda = (String) spinnerMoneda.getSelectedItem();
@@ -860,6 +872,148 @@ public class MainActivity extends Activity {
                 .setTitle("Términos de uso")
                 .setView(sv)
                 .setPositiveButton("Cerrar", null)
+                .show();
+    }
+
+    private void dialogoCambiarNombre() {
+        final EditText campo = new EditText(this);
+        campo.setText(Store.getNombreUsuario());
+        campo.setSelection(campo.getText().length());
+        LinearLayout env = new LinearLayout(this);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        env.addView(campo, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this)
+                .setTitle("Cambiar nombre de usuario")
+                .setView(env)
+                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String n = campo.getText().toString().trim();
+                        if (n.isEmpty()) {
+                            toast("El nombre no puede estar vacío");
+                            return;
+                        }
+                        Store.setNombreUsuario(n);
+                        ((TextView) findViewById(R.id.tvNombreCuenta)).setText(n);
+                        toast("Nombre actualizado");
+                        if (GitHub.isConfigured()) {
+                            syncEnHilo(new SyncTask() {
+                                public String run() { return Store.pushPerfil(); }
+                            }, null);
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void dialogoCambiarCorreo() {
+        final EditText campo = new EditText(this);
+        campo.setText(Store.getSession());
+        campo.setSelection(campo.getText().length());
+        campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        LinearLayout env = new LinearLayout(this);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        env.addView(campo, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this)
+                .setTitle("Cambiar correo")
+                .setView(env)
+                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String err = Store.cambiarCorreo(campo.getText().toString());
+                        if (err != null) {
+                            toast(err);
+                            return;
+                        }
+                        ((TextView) findViewById(R.id.tvCorreoCuenta)).setText(Store.getSession());
+                        toast("Correo actualizado");
+                        if (GitHub.isConfigured()) {
+                            syncEnHilo(new SyncTask() {
+                                public String run() { return Store.pushAll(); }
+                            }, null);
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void dialogoCambiarContrasena() {
+        final EditText actual = new EditText(this);
+        actual.setHint("Contraseña actual");
+        actual.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText nueva = new EditText(this);
+        nueva.setHint("Nueva contraseña");
+        nueva.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText repetir = new EditText(this);
+        repetir.setHint("Repite la nueva contraseña");
+        repetir.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText[] campos = {actual, nueva, repetir};
+
+        LinearLayout env = new LinearLayout(this);
+        env.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        env.addView(actual, lp);
+        env.addView(nueva, lp);
+        env.addView(repetir, lp);
+
+        Button ver = new Button(this);
+        ver.setText("👁 Mostrar contraseñas");
+        ver.setBackgroundResource(R.drawable.bg_boton_secundario);
+        ver.setTextColor(getResources().getColor(R.color.texto));
+        ver.setElevation(0);
+        ver.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean oculto = campos[0].getTransformationMethod() != null;
+                for (int i = 0; i < campos.length; i++) {
+                    EditText c = campos[i];
+                    if (oculto) {
+                        c.setTransformationMethod(null);
+                    } else {
+                        c.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                    }
+                    c.setSelection(c.getText().length());
+                }
+            }
+        });
+        env.addView(ver, lp);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Cambiar contraseña")
+                .setView(env)
+                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        String a = actual.getText().toString();
+                        String n = nueva.getText().toString();
+                        String r = repetir.getText().toString();
+                        if (a.isEmpty() || n.isEmpty() || r.isEmpty()) {
+                            toast("Completa los tres campos");
+                            return;
+                        }
+                        if (!n.equals(r)) {
+                            toast("Las contraseñas nuevas no coinciden");
+                            return;
+                        }
+                        if (!Store.checkPassword(Store.findUser(Store.getSession()), a)) {
+                            toast("La contraseña actual es incorrecta");
+                            return;
+                        }
+                        Store.cambiarContrasena(n);
+                        toast("Contraseña actualizada");
+                        if (GitHub.isConfigured()) {
+                            syncEnHilo(new SyncTask() {
+                                public String run() { return Store.pushUsuarios(); }
+                            }, null);
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
                 .show();
     }
 

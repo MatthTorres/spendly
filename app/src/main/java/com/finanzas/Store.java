@@ -252,6 +252,54 @@ public class Store {
         setPrefsString(scope("tema"), v);
     }
 
+    // ---- Cuenta: cambiar correo, nombre y contraseña ----
+    public static void borrarUsuario(String correo) {
+        List<Usuario> list = loadUsers();
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (list.get(i).correo.equalsIgnoreCase(correo)) list.remove(i);
+        }
+        saveUsers(list);
+    }
+
+    public static boolean cambiarContrasena(String passNueva) {
+        String correo = getSession();
+        Usuario u = findUser(correo);
+        if (u == null) return false;
+        u.password = hashPassword(correo, passNueva);
+        saveUser(u);
+        return true;
+    }
+
+    // Devuelve null si todo salió bien o un mensaje de error
+    public static String cambiarCorreo(String nuevo) {
+        nuevo = nuevo == null ? "" : nuevo.trim();
+        String antiguo = getSession();
+        if (nuevo.isEmpty()) return "El correo no puede estar vacío";
+        if (!nuevo.contains("@") || !nuevo.contains(".")) return "Escribe un correo válido";
+        if (nuevo.equalsIgnoreCase(antiguo)) return null;
+        if (findUser(nuevo) != null) return "Ese correo ya está en uso";
+        Usuario u = findUser(antiguo);
+        if (u == null) return "No se encontró la cuenta";
+        u.correo = nuevo;
+        saveUser(u);
+        borrarUsuario(antiguo);
+        migrarDatos(antiguo, nuevo);
+        setSession(nuevo);
+        return null;
+    }
+
+    private static void migrarDatos(String antiguo, String nuevo) {
+        String[] claves = {"gastos", "nombreUsuario", "tipoPorDefecto", "moneda", "tema"};
+        SharedPreferences p = prefs();
+        for (String c : claves) {
+            String k = c + "_" + antiguo;
+            String v = p.getString(k, null);
+            if (v != null) {
+                p.edit().putString(c + "_" + nuevo, v).remove(k).apply();
+            }
+        }
+    }
+
     // ---- Tipos de gasto personalizados ----
     public static List<String> getTipos() {
         List<String> r = new ArrayList<>();
