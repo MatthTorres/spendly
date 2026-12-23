@@ -65,7 +65,8 @@ public class MainActivity extends Activity {
 
     private void setContent(int res) {
         contenedor.removeAllViews();
-        contenedor.addView(getLayoutInflater().inflate(res, contenedor));
+        View vista = getLayoutInflater().inflate(res, contenedor, false);
+        contenedor.addView(vista);
     }
 
     // ---- Login ----
