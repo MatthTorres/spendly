@@ -1,0 +1,448 @@
+package com.finanzas;
+
+import android.app.Activity;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ListView;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.finanzas.Store.Gasto;
+import com.finanzas.Store.Usuario;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+
+    private FrameLayout contenedor;
+    private EditText etCorreo;
+    private EditText etPassword;
+    private EditText etNombreRegistro;
+    private EditText etCorreoRegistro;
+    private EditText etPasswordRegistro;
+    private EditText etNombreUsuario;
+    private Spinner spinnerTipoPorDefecto;
+    private Spinner spinnerMoneda;
+    private Spinner spinnerTema;
+    private EditText etMonto;
+    private EditText etFecha;
+    private EditText etHora;
+    private EditText etNombreDescripcion;
+    private Spinner spinnerTipo;
+    private ListView listGastos;
+    private TextView tvTotal;
+    private Calendar selFecha;
+    private Calendar selHora;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        contenedor = (FrameLayout) findViewById(R.id.contenedor);
+        Store.init(this);
+        if (Store.isLoggedIn()) {
+            showPerfil();
+        } else {
+            showLogin();
+        }
+    }
+
+    private void setContent(int res) {
+        contenedor.removeAllViews();
+        contenedor.addView(getLayoutInflater().inflate(res, contenedor));
+    }
+
+    // ---- Login ----
+    private void showLogin() {
+        setContent(R.layout.login);
+        etCorreo = (EditText) findViewById(R.id.etCorreo);
+        etPassword = (EditText) findViewById(R.id.etPassword);
+        Button btnIniciar = (Button) findViewById(R.id.btnIniciar);
+        Button btnIrARegistro = (Button) findViewById(R.id.btnIrARegistro);
+        btnIrARegistro.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showRegister(); }
+        });
+        btnIniciar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                final String correo = etCorreo.getText().toString().trim();
+                final String pass = etPassword.getText().toString();
+                if (correo.isEmpty() || pass.isEmpty()) {
+                    toast("Completa correo y contraseña");
+                    return;
+                }
+                toast("Validando...");
+                new Thread(new Runnable() {
+                    public void run() {
+                        Store.pullUsuarios();
+                        final Usuario u = Store.findUser(correo);
+                        final boolean ok = Store.checkPassword(u, pass);
+                        if (ok && u != null) {
+                            String h = Store.hashPassword(correo, pass);
+                            if (!u.password.equals(h)) {
+                                u.password = h;
+                                Store.saveUser(u);
+                                Store.pushUsuarios();
+                            }
+                        }
+                        if (ok) {
+                            Store.setSession(correo);
+                            Store.pullDatos(correo);
+                        }
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                if (!ok) {
+                                    toast("Correo o contraseña incorrectos");
+                                    return;
+                                }
+                                toast("Sesión iniciada");
+                                showPerfil();
+                            }
+                        });
+                    }
+                }).start();
+            }
+        });
+    }
+
+    // ---- Registro ----
+    private void showRegister() {
+        setContent(R.layout.register);
+        etNombreRegistro = (EditText) findViewById(R.id.etNombreRegistro);
+        etCorreoRegistro = (EditText) findViewById(R.id.etCorreoRegistro);
+        etPasswordRegistro = (EditText) findViewById(R.id.etPasswordRegistro);
+        Button btnCrearCuenta = (Button) findViewById(R.id.btnCrearCuenta);
+        btnCrearCuenta.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String nombre = etNombreRegistro.getText().toString().trim();
+                String correo = etCorreoRegistro.getText().toString().trim();
+                String pass = etPasswordRegistro.getText().toString();
+                if (nombre.isEmpty() || correo.isEmpty() || pass.isEmpty()) {
+                    toast("Completa nombre, correo y contraseña");
+                    return;
+                }
+                if (Store.findUser(correo) != null) {
+                    toast("El correo ya está registrado");
+                    return;
+                }
+                Usuario u = new Usuario();
+                u.correo = correo;
+                u.nombre = nombre;
+                u.password = pass;
+                Store.saveUser(u);
+                Store.setSession(u.correo);
+                toast("Cuenta creada");
+                showPerfil();
+                if (GitHub.isConfigured()) {
+                    syncEnHilo(new SyncTask() {
+                        public String run() { return Store.pushAll(); }
+                    }, "Cuenta sincronizada con GitHub");
+                }
+            }
+        });
+    }
+
+
+    // ---- Perfil de personalización ----
+    private void showPerfil() {
+        setContent(R.layout.perfil);
+        etNombreUsuario = (EditText) findViewById(R.id.etNombreUsuario);
+        spinnerTipoPorDefecto = (Spinner) findViewById(R.id.spinnerTipoPorDefecto);
+        spinnerMoneda = (Spinner) findViewById(R.id.spinnerMoneda);
+        spinnerTema = (Spinner) findViewById(R.id.spinnerTema);
+        Button btnGuardarPerfil = (Button) findViewById(R.id.btnGuardarPerfil);
+        Button btnAnadirGasto = (Button) findViewById(R.id.btnAnadirGasto);
+        Button btnMisGastos = (Button) findViewById(R.id.btnMisGastos);
+        Button btnCerrarSesion = (Button) findViewById(R.id.btnCerrarSesion);
+
+        ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.TIPOS);
+        spinnerTipoPorDefecto.setAdapter(aTipo);
+        int idxTipo = 0;
+        for (int i = 0; i < Store.TIPOS.length; i++) {
+            if (Store.TIPOS[i].equals(Store.getTipoPorDefecto())) { idxTipo = i; break; }
+        }
+        spinnerTipoPorDefecto.setSelection(idxTipo);
+
+        String[] monedas = {"USD", "COP", "MXN", "$", "€"};
+        ArrayAdapter<String> aMoneda = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, monedas);
+        spinnerMoneda.setAdapter(aMoneda);
+        int idxMoneda = 0;
+        for (int i = 0; i < monedas.length; i++) {
+            if (monedas[i].equals(Store.getMoneda())) { idxMoneda = i; break; }
+        }
+        spinnerMoneda.setSelection(idxMoneda);
+
+        String[] temas = {"claro", "oscuro", "automático"};
+        ArrayAdapter<String> aTema = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, temas);
+        spinnerTema.setAdapter(aTema);
+        int idxTema = 0;
+        for (int i = 0; i < temas.length; i++) {
+            if (temas[i].equals(Store.getTema())) { idxTema = i; break; }
+        }
+        spinnerTema.setSelection(idxTema);
+
+        etNombreUsuario.setText(Store.getNombreUsuario());
+
+        btnGuardarPerfil.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { savePerfil(); }
+        });
+        btnAnadirGasto.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAddGasto(); }
+        });
+        btnMisGastos.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showLista(); }
+        });
+        btnCerrarSesion.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Store.logout();
+                showLogin();
+            }
+        });
+
+        // ---- Sincronización con GitHub ----
+        final EditText etGhToken = (EditText) findViewById(R.id.etGhToken);
+        final EditText etGhRepo = (EditText) findViewById(R.id.etGhRepo);
+        final EditText etGhBranch = (EditText) findViewById(R.id.etGhBranch);
+        Button btnGhProbar = (Button) findViewById(R.id.btnGhProbar);
+        Button btnGhSubir = (Button) findViewById(R.id.btnGhSubir);
+        Button btnGhBajar = (Button) findViewById(R.id.btnGhBajar);
+        etGhToken.setText(Store.prefsString("gh_token", ""));
+        etGhRepo.setText(Store.prefsString("gh_repo", ""));
+        etGhBranch.setText(Store.prefsString("gh_branch", ""));
+
+        btnGhProbar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
+                if (!GitHub.isConfigured()) {
+                    toast("Pega el token y el repositorio");
+                    return;
+                }
+                toast("Probando conexión...");
+                syncEnHilo(new SyncTask() {
+                    public String run() { return GitHub.testConnection(); }
+                }, "Conexión con GitHub correcta");
+            }
+        });
+        btnGhSubir.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
+                if (!GitHub.isConfigured()) {
+                    toast("Pega el token y el repositorio");
+                    return;
+                }
+                toast("Subiendo datos...");
+                syncEnHilo(new SyncTask() {
+                    public String run() { return Store.pushAll(); }
+                }, "Datos subidos a GitHub");
+            }
+        });
+        btnGhBajar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
+                if (!GitHub.isConfigured()) {
+                    toast("Pega el token y el repositorio");
+                    return;
+                }
+                toast("Descargando datos...");
+                syncEnHilo(new SyncTask() {
+                    public String run() { return Store.pullAll(); }
+                }, "Datos descargados de GitHub");
+            }
+        });
+    }
+
+    private void guardarConfigGh(EditText t, EditText r, EditText b) {
+        GitHub.saveConfig(t.getText().toString(), r.getText().toString(), b.getText().toString());
+    }
+
+    public interface SyncTask {
+        String run();
+    }
+
+    private void syncEnHilo(final SyncTask task, final String okMsg) {
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                try {
+                    err = task.run();
+                } catch (Exception e) {
+                    err = e.getMessage();
+                }
+                final String e = err;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (e != null) toast(e);
+                        else if (okMsg != null) toast(okMsg);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void savePerfil() {
+        String nombre = etNombreUsuario.getText().toString().trim();
+        if (nombre.isEmpty()) nombre = Store.getNombreUsuario();
+        Store.setNombreUsuario(nombre);
+        String tipo = (String) spinnerTipoPorDefecto.getSelectedItem();
+        Store.setTipoPorDefecto(tipo);
+        String moneda = (String) spinnerMoneda.getSelectedItem();
+        Store.setMoneda(moneda);
+        String tema = (String) spinnerTema.getSelectedItem();
+        Store.setTema(tema);
+        toast("Perfil guardado");
+        if (GitHub.isConfigured()) {
+            syncEnHilo(new SyncTask() {
+                public String run() { return Store.pushPerfil(); }
+            }, null);
+        }
+    }
+
+
+    // ---- Formulario de gasto ----
+    private void showAddGasto() {
+        setContent(R.layout.add_gasto);
+        etMonto = (EditText) findViewById(R.id.etMonto);
+        etFecha = (EditText) findViewById(R.id.etFecha);
+        etHora = (EditText) findViewById(R.id.etHora);
+        etNombreDescripcion = (EditText) findViewById(R.id.etNombreDescripcion);
+        spinnerTipo = (Spinner) findViewById(R.id.spinnerTipo);
+        Button btnCambiarFecha = (Button) findViewById(R.id.btnCambiarFecha);
+        Button btnCambiarHora = (Button) findViewById(R.id.btnCambiarHora);
+        Button btnGuardarGasto = (Button) findViewById(R.id.btnGuardarGasto);
+
+        // fecha y hora automáticas (hoy y la hora actual)
+        Calendar c = Calendar.getInstance();
+        selFecha = (Calendar) c.clone();
+        selFecha.set(Calendar.HOUR_OF_DAY, 0);
+        selFecha.set(Calendar.MINUTE, 0);
+        selFecha.set(Calendar.SECOND, 0);
+        selFecha.set(Calendar.MILLISECOND, 0);
+        selHora = (Calendar) c.clone();
+        etFecha.setText(fmtFecha(selFecha.getTimeInMillis()));
+        etHora.setText(fmtHora(selHora.getTimeInMillis()));
+
+        // tipo con los tipos sugeridos
+        ArrayAdapter<String> aTipo = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.TIPOS);
+        spinnerTipo.setAdapter(aTipo);
+        int idxTipo = 0;
+        for (int i = 0; i < Store.TIPOS.length; i++) {
+            if (Store.TIPOS[i].equals(Store.getTipoPorDefecto())) { idxTipo = i; break; }
+        }
+        spinnerTipo.setSelection(idxTipo);
+
+        btnCambiarFecha.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
+                    public void onDateSet(android.widget.DatePicker dp, int y, int m, int d) {
+                        selFecha.set(y, m, d, 0, 0, 0);
+                        selFecha.set(Calendar.MILLISECOND, 0);
+                        etFecha.setText(fmtFecha(selFecha.getTimeInMillis()));
+                    }
+                }, selFecha.get(Calendar.YEAR), selFecha.get(Calendar.MONTH), selFecha.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+        btnCambiarHora.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new TimePickerDialog(MainActivity.this, new TimePickerDialog.OnTimeSetListener() {
+                    public void onTimeSet(android.widget.TimePicker tp, int h, int mi) {
+                        selHora.set(Calendar.HOUR_OF_DAY, h);
+                        selHora.set(Calendar.MINUTE, mi);
+                        selHora.set(Calendar.SECOND, 0);
+                        selHora.set(Calendar.MILLISECOND, 0);
+                        etHora.setText(fmtHora(selHora.getTimeInMillis()));
+                    }
+                }, selHora.get(Calendar.HOUR_OF_DAY), selHora.get(Calendar.MINUTE), false).show();
+            }
+        });
+        btnGuardarGasto.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { guardarGasto(); }
+        });
+    }
+
+
+    private void guardarGasto() {
+        String montoS = etMonto.getText().toString().trim();
+        double monto;
+        try {
+            monto = Double.parseDouble(montoS);
+        } catch (NumberFormatException e) {
+            toast("Ingresa un monto válido");
+            return;
+        }
+        if (monto <= 0) {
+            toast("El monto debe ser mayor que cero");
+            return;
+        }
+        String nombre = etNombreDescripcion.getText().toString().trim();
+        if (nombre.isEmpty()) {
+            toast("Ingresa el nombre o descripción del gasto");
+            return;
+        }
+        String tipo = (String) spinnerTipo.getSelectedItem();
+        Gasto g = Store.newGasto();
+        g.monto = monto;
+        g.fecha = selFecha.getTimeInMillis();
+        g.hora = selHora.getTimeInMillis();
+        g.nombre = nombre;
+        g.tipo = tipo;
+        List<Gasto> gastos = Store.loadGastos();
+        gastos.add(g);
+        Store.saveGastos(gastos);
+        toast("Gasto guardado");
+        if (GitHub.isConfigured()) {
+            syncEnHilo(new SyncTask() {
+                public String run() { return Store.pushGastos(); }
+            }, null);
+        }
+        showLista();
+    }
+
+    // ---- Lista de gastos ----
+    private void showLista() {
+        setContent(R.layout.lista);
+        listGastos = (ListView) findViewById(R.id.listGastos);
+        tvTotal = (TextView) findViewById(R.id.tvTotal);
+        Button btnAnadir = (Button) findViewById(R.id.btnAnadir);
+
+        List<Gasto> gastos = Store.loadGastos();
+        ArrayList<String> items = new ArrayList<String>();
+        double total = 0;
+        for (Gasto g : gastos) {
+            items.add(g.nombre + " - " + g.tipo + " - " + String.format(Locale.US, "%.2f", g.monto) + " " + Store.getMoneda());
+            total += g.monto;
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, items);
+        listGastos.setAdapter(adapter);
+        tvTotal.setText("Total: " + String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
+
+        btnAnadir.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showAddGasto(); }
+        });
+    }
+
+    // ---- Helpers de formato ----
+    private static String fmtFecha(long millis) {
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
+        return f.format(new Date(millis));
+    }
+
+    private static String fmtHora(long millis) {
+        SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.US);
+        return f.format(new Date(millis));
+    }
+
+    private void toast(String msg) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+}

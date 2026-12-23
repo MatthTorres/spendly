@@ -1,0 +1,46 @@
+apply plugin: 'com.android.application'
+
+// Firma de release (keystore.properties y *.keystore nunca se suben al repo)
+def ktFile = rootProject.file('keystore.properties')
+def ktProps = new Properties()
+if (ktFile.exists()) {
+    ktFile.withInputStream { ktProps.load(it) }
+}
+
+android {
+    namespace 'com.finanzas'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.finanzas.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildToolsVersion '34.0.0'
+    signingConfigs {
+        release {
+            if (ktFile.exists()) {
+                storeFile rootProject.file(ktProps['storeFile'])
+                storePassword ktProps['storePassword']
+                keyAlias ktProps['keyAlias']
+                keyPassword ktProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ktFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20180813'
+}
+
+

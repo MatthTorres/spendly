@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Fondo verde esmeralda redondeado -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M24,0 L84,0 A24,24 0 0,1 108,24 L108,84 A24,24 0 0,1 84,108 L24,108 A24,24 0 0,1 0,84 L0,24 A24,24 0 0,1 24,0 Z" />
+
+    <!-- Billetera blanca -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,34 L76,34 A6,6 0 0,1 82,40 L82,72 A6,6 0 0,1 76,78 L24,78 A6,6 0 0,1 18,72 L18,40 A6,6 0 0,1 24,34 Z" />
+
+    <!-- Solapa superior de la billetera -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M24,34 L76,34 L76,42 L24,42 Z" />
+
+    <!-- Moneda dorada -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M74,47 A11,11 0 1,0 74,69 A11,11 0 1,0 74,47 Z" />
+
+    <!-- Punto interior de la moneda -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M74,54 A4,4 0 1,0 74,62 A4,4 0 1,0 74,54 Z" />
+</vector>

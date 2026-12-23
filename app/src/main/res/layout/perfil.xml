@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Perfil"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Personalización" />
+
+        <EditText
+            android:id="@+id/etNombreUsuario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nombre de usuario" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tipo por defecto" />
+        <Spinner
+            android:id="@+id/spinnerTipoPorDefecto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Moneda" />
+        <Spinner
+            android:id="@+id/spinnerMoneda"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tema" />
+        <Spinner
+            android:id="@+id/spinnerTema"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnGuardarPerfil"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Guardar perfil" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Sincronización con GitHub"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Guarda tus usuarios, perfil y gastos en tu repositorio privado de GitHub." />
+
+        <EditText
+            android:id="@+id/etGhToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Token de GitHub (ghp_...)"
+            android:inputType="textPassword" />
+
+        <EditText
+            android:id="@+id/etGhRepo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Repositorio: usuario/nombre" />
+
+        <EditText
+            android:id="@+id/etGhBranch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Rama (vacío = automática)" />
+
+        <Button
+            android:id="@+id/btnGhProbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar y guardar conexión" />
+
+        <Button
+            android:id="@+id/btnGhSubir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Subir datos a GitHub" />
+
+        <Button
+            android:id="@+id/btnGhBajar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Descargar de GitHub (reemplaza lo local)" />
+
+        <Button
+            android:id="@+id/btnAnadirGasto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Añadir gasto" />
+
+        <Button
+            android:id="@+id/btnMisGastos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mis gastos" />
+
+        <Button
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cerrar sesión" />
+    </LinearLayout>
+</ScrollView>
+

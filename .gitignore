@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild
+.cxx/
+
+# Configuración local (no se publica)
+local.properties
+
+# Firma de release (nunca subir al repo)
+keystore/
+*.keystore
+*.jks
+keystore.properties
+
+# Descargas y herramientas locales usadas para compilar
+sdk/
+jdk-*/
+gradle-8.5/
+cmdline-tmp/
+*.zip
+*.log
+test1/
