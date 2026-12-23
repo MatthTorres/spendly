@@ -50,17 +50,50 @@
             android:textColor="@color/texto"
             android:textColorHint="@color/texto_suave" />
 
-        <EditText
-            android:id="@+id/etPasswordRegistro"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_input"
-            android:hint="Contraseña"
-            android:inputType="textPassword"
-            android:padding="14dp"
-            android:textColor="@color/texto"
-            android:textColorHint="@color/texto_suave" />
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPasswordRegistro"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input"
+                android:hint="Contraseña"
+                android:inputType="textPassword"
+                android:padding="14dp"
+                android:textColor="@color/texto"
+                android:textColorHint="@color/texto_suave" />
+
+            <Button
+                android:id="@+id/btnTogglePassReg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="👁"
+                android:textColor="@color/texto"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Moneda"
+            android:textColor="@color/texto_suave"
+            android:textSize="12sp" />
+        <Spinner
+            android:id="@+id/spinnerMonedaRegistro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <CheckBox
             android:id="@+id/cbAceptaTerminos"

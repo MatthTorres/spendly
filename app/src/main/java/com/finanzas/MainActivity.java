@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -206,6 +207,10 @@ public class MainActivity extends Activity {
         Button btnIniciar = (Button) findViewById(R.id.btnIniciar);
         Button btnIrARegistro = (Button) findViewById(R.id.btnIrARegistro);
         Button btnTerminos = (Button) findViewById(R.id.btnTerminos);
+        Button btnTogglePass = (Button) findViewById(R.id.btnTogglePass);
+        btnTogglePass.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { alternarContrasena(etPassword); }
+        });
         btnIrARegistro.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showRegister(); }
         });
@@ -272,6 +277,14 @@ public class MainActivity extends Activity {
         btnVerTerminos.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { mostrarTerminos(); }
         });
+        final Spinner spMonedaRegistro = (Spinner) findViewById(R.id.spinnerMonedaRegistro);
+        String[] monedasReg = {"USD", "COP", "MXN", "$", "€"};
+        ArrayAdapter<String> aMonReg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, monedasReg);
+        spMonedaRegistro.setAdapter(aMonReg);
+        Button btnTogglePassReg = (Button) findViewById(R.id.btnTogglePassReg);
+        btnTogglePassReg.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { alternarContrasena(etPasswordRegistro); }
+        });
         btnCrearCuenta.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String nombre = etNombreRegistro.getText().toString().trim();
@@ -296,6 +309,7 @@ public class MainActivity extends Activity {
                 Store.saveUser(u);
                 Store.setSession(u.correo);
                 Store.setNombreUsuario(nombre);
+                Store.setMoneda((String) spMonedaRegistro.getSelectedItem());
                 toast("Cuenta creada");
                 showInicio();
                 if (GitHub.isConfigured()) {
@@ -847,6 +861,15 @@ public class MainActivity extends Activity {
                 .setView(sv)
                 .setPositiveButton("Cerrar", null)
                 .show();
+    }
+
+    private void alternarContrasena(EditText campo) {
+        if (campo.getTransformationMethod() == null) {
+            campo.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        } else {
+            campo.setTransformationMethod(null);
+        }
+        campo.setSelection(campo.getText().length());
     }
 
     private void toast(String msg) {
