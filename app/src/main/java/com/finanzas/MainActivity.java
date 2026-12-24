@@ -725,6 +725,10 @@ public class MainActivity extends Activity {
         btnAnadir.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showAddGasto(); }
         });
+        Button btnLimpiar = (Button) findViewById(R.id.btnLimpiar);
+        btnLimpiar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { dialogoLimpiarHistorial(); }
+        });
     }
 
     // ---- Adaptador de la lista de gastos ----
@@ -1370,6 +1374,44 @@ public class MainActivity extends Activity {
         publicarNotificacion(uri, nombre);
     }
 
+    // ---- Limpiar historial ----
+    private void dialogoLimpiarHistorial() {
+        new AlertDialog.Builder(this)
+                .setTitle("Limpiar historial")
+                .setMessage("Se borrarán TODOS tus gastos de la app. Esta acción no se puede deshacer.\n\nSi quieres conservarlos, primero exporta la hoja de cálculo.")
+                .setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        limpiarHistorial();
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void limpiarHistorial() {
+        Store.limpiarGastos();
+        toast("Historial borrado");
+        if (GitHub.isConfigured()) {
+            syncEnHilo(new SyncTask() {
+                public String run() { return Store.pushGastos(); }
+            }, null);
+        }
+        showLista();
+    }
+
+    private void preguntarBorrarOtras() {
+        new AlertDialog.Builder(this)
+                .setTitle("¿Mantener o borrar?")
+                .setMessage("Ya tienes tu copia en la hoja de cálculo. ¿Qué hacemos con los gastos guardados en la app?\n\n• Borrar historial: los elimina de la app (tu archivo CSV queda intacto).\n• Mantener: los gastos siguen en la app.")
+                .setPositiveButton("Borrar historial", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        limpiarHistorial();
+                    }
+                })
+                .setNegativeButton("Mantener", null)
+                .show();
+    }
+
     private void mostrarAvisoExportacion(final Uri uri, String nombre) {
         new AlertDialog.Builder(this)
                 .setTitle("✅ Hoja de cálculo guardada")
@@ -1386,6 +1428,7 @@ public class MainActivity extends Activity {
                         } catch (Exception e) {
                             toast("No hay app para abrir CSV. Encuéntralo en Descargas.");
                         }
+                        preguntarBorrarOtras();
                     }
                 })
                 .setNeutralButton("Compartir", new DialogInterface.OnClickListener() {
@@ -1399,9 +1442,14 @@ public class MainActivity extends Activity {
                         } catch (Exception e) {
                             toast("No se pudo compartir");
                         }
+                        preguntarBorrarOtras();
                     }
                 })
-                .setNegativeButton("Cerrar", null)
+                .setNegativeButton("Cerrar", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        preguntarBorrarOtras();
+                    }
+                })
                 .show();
     }
 

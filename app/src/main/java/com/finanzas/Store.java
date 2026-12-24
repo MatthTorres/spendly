@@ -257,6 +257,10 @@ public class Store {
         return arr.toString();
     }
 
+    public static void limpiarGastos() {
+        saveGastos(new ArrayList<Gasto>());
+    }
+
     public static Gasto newGasto() {
         Gasto g = new Gasto();
         List<Gasto> list = loadGastos();
