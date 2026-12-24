@@ -4,14 +4,20 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.TimePickerDialog;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -1290,6 +1296,13 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1001);
             return;
         }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != PackageManager.PERMISSION_GRANTED) {
+            csvPendiente = csv;
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1002);
+            return;
+        }
         guardarEnDescargas(csv);
     }
 
@@ -1302,22 +1315,23 @@ public class MainActivity extends Activity {
     }
 
     private void guardarEnDescargas(String csv) {
-        String nombre = "gastos_mi_bolsillo_" + fmtFecha(System.currentTimeMillis()).replace("/", "-") + ".csv";
+        final String nombre = "gastos_mi_bolsillo_" + fmtFecha(System.currentTimeMillis()).replace("/", "-") + ".csv";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, nombre);
                 values.put(MediaStore.Downloads.MIME_TYPE, "text/csv");
                 values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                values.put(MediaStore.Downloads.IS_PENDING, 1);
                 ContentResolver cr = getContentResolver();
                 Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    toast("No se pudo crear el archivo en Descargas");
+                    return;
+                }
                 OutputStream os = cr.openOutputStream(uri);
                 os.write(csv.getBytes("UTF-8"));
                 os.close();
-                values.clear();
-                values.put(MediaStore.Downloads.IS_PENDING, 0);
-                cr.update(uri, values, null, null);
+                postGuardar(uri, nombre);
             } else {
                 File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                 if (!dir.exists()) dir.mkdirs();
@@ -1325,19 +1339,111 @@ public class MainActivity extends Activity {
                 OutputStream os = new FileOutputStream(f);
                 os.write(csv.getBytes("UTF-8"));
                 os.close();
+                toast("✅ Archivo guardado en Descargas: " + nombre);
+                MediaScannerConnection.scanFile(this, new String[]{f.getAbsolutePath()},
+                        new String[]{"text/csv"}, new MediaScannerConnection.OnScanCompletedListener() {
+                            public void onScanCompleted(String path, final Uri uri) {
+                                if (uri != null) {
+                                    runOnUiThread(new Runnable() {
+                                        public void run() {
+                                            mostrarAvisoExportacion(uri, nombre);
+                                            publicarNotificacion(uri, nombre);
+                                        }
+                                    });
+                                }
+                            }
+                        });
             }
-            toast("✅ Archivo guardado en Descargas: " + nombre);
         } catch (Exception e) {
             toast("No se pudo guardar: " + e.getMessage());
+        }
+    }
+
+    private void postGuardar(Uri uri, String nombre) {
+        toast("✅ Archivo guardado en Descargas: " + nombre);
+        mostrarAvisoExportacion(uri, nombre);
+        publicarNotificacion(uri, nombre);
+    }
+
+    private void mostrarAvisoExportacion(final Uri uri, String nombre) {
+        new AlertDialog.Builder(this)
+                .setTitle("✅ Hoja de cálculo guardada")
+                .setMessage("Archivo: " + nombre
+                        + "\nCarpeta: Descargas (Download) del teléfono."
+                        + "\n\nÁbrelo desde tu gestor de archivos con Excel o Google Sheets, o usa los botones de abajo.")
+                .setPositiveButton("Abrir ahora", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_VIEW);
+                            i.setDataAndType(uri, "text/csv");
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(i);
+                        } catch (Exception e) {
+                            toast("No hay app para abrir CSV. Encuéntralo en Descargas.");
+                        }
+                    }
+                })
+                .setNeutralButton("Compartir", new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        try {
+                            Intent i = new Intent(Intent.ACTION_SEND);
+                            i.setType("text/csv");
+                            i.putExtra(Intent.EXTRA_STREAM, uri);
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(Intent.createChooser(i, "Compartir hoja de cálculo"));
+                        } catch (Exception e) {
+                            toast("No se pudo compartir");
+                        }
+                    }
+                })
+                .setNegativeButton("Cerrar", null)
+                .show();
+    }
+
+    private void publicarNotificacion(Uri uri, String nombre) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                            != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            Intent ver = new Intent(Intent.ACTION_VIEW);
+            ver.setDataAndType(uri, "text/csv");
+            ver.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            PendingIntent pi = PendingIntent.getActivity(this, 200, ver,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b;
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(new NotificationChannel(
+                        "exportar", "Exportación de gastos", NotificationManager.IMPORTANCE_DEFAULT));
+                b = new Notification.Builder(this, "exportar");
+            } else {
+                b = new Notification.Builder(this);
+            }
+            Notification n = b.setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle("Hoja de cálculo lista")
+                    .setContentText(nombre + " está en Descargas. Toca para abrir.")
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .build();
+            nm.notify(200, n);
+        } catch (Exception e) {
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == 1001 && grantResults.length > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED
-                && csvPendiente != null) {
+        boolean concedido = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (requestCode == 1001) {
+            if (concedido && csvPendiente != null) {
+                guardarEnDescargas(csvPendiente);
+            } else if (!concedido) {
+                toast("Sin permiso de almacenamiento no se puede guardar el archivo");
+            }
+        } else if (requestCode == 1002 && csvPendiente != null) {
             guardarEnDescargas(csvPendiente);
         }
         csvPendiente = null;
