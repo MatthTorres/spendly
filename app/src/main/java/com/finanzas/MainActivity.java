@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
         for (Gasto g : gastos) total += g.monto;
 
         TextView tvTotal = (TextView) findViewById(R.id.tvHomeTotal);
-        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
+        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.monedaTexto());
 
         TextView tvConteo = (TextView) findViewById(R.id.tvHomeConteo);
         tvConteo.setText(gastos.size() + (gastos.size() == 1 ? " gasto registrado" : " gastos registrados"));
@@ -302,9 +302,11 @@ public class MainActivity extends Activity {
             public void onClick(View v) { mostrarTerminos(); }
         });
         final Spinner spMonedaRegistro = (Spinner) findViewById(R.id.spinnerMonedaRegistro);
-        String[] monedasReg = {"USD", "COP", "MXN", "$", "€"};
-        ArrayAdapter<String> aMonReg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, monedasReg);
+        ArrayAdapter<String> aMonReg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.MONEDAS);
         spMonedaRegistro.setAdapter(aMonReg);
+        for (int i = 0; i < Store.MONEDAS.length; i++) {
+            if ("USD".equals(Store.MONEDAS[i])) { spMonedaRegistro.setSelection(i); break; }
+        }
         final Spinner spPregunta = (Spinner) findViewById(R.id.spinnerPregunta);
         ArrayAdapter<String> aPreg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.PREGUNTAS);
         spPregunta.setAdapter(aPreg);
@@ -377,12 +379,15 @@ public class MainActivity extends Activity {
         }
         spinnerTipoPorDefecto.setSelection(idxTipo);
 
-        String[] monedas = {"USD", "COP", "MXN", "$", "€"};
+        List<String> monedas = new ArrayList<String>();
+        for (int i = 0; i < Store.MONEDAS.length; i++) monedas.add(Store.MONEDAS[i]);
+        String monedaActual = Store.getMoneda();
+        if (!monedas.contains(monedaActual)) monedas.add(monedaActual);
         ArrayAdapter<String> aMoneda = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, monedas);
         spinnerMoneda.setAdapter(aMoneda);
         int idxMoneda = 0;
-        for (int i = 0; i < monedas.length; i++) {
-            if (monedas[i].equals(Store.getMoneda())) { idxMoneda = i; break; }
+        for (int i = 0; i < monedas.size(); i++) {
+            if (monedas.get(i).equals(monedaActual)) { idxMoneda = i; break; }
         }
         spinnerMoneda.setSelection(idxMoneda);
 
@@ -715,7 +720,7 @@ public class MainActivity extends Activity {
         double total = 0;
         for (Gasto g : gastos) total += g.monto;
         listGastos.setAdapter(new GastoAdapter(gastos));
-        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.getMoneda());
+        tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.monedaTexto());
 
         btnAnadir.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showAddGasto(); }
@@ -747,7 +752,7 @@ public class MainActivity extends Activity {
             TextView monto = (TextView) v.findViewById(R.id.tvFilaMonto);
             nombre.setText(g.nombre);
             detalle.setText(g.tipo + " · " + fmtFecha(g.fecha) + " " + fmtHora(g.hora));
-            monto.setText(String.format(Locale.US, "%.2f", g.monto) + " " + Store.getMoneda());
+            monto.setText(String.format(Locale.US, "%.2f", g.monto) + " " + Store.monedaTexto());
             return v;
         }
     }
@@ -865,7 +870,7 @@ public class MainActivity extends Activity {
             " 1. En github.com entra en tu foto → Settings.\n" +
             " 2. Menú lateral: Developer settings → Personal access tokens → Tokens (classic).\n" +
             " 3. Pulsa Generate new token (classic).\n" +
-            " 4. Dale un nombre (ej: mi-bolsillo), marca la casilla repo y pulsa Generate token.\n" +
+            " 4. Dale un nombre (ej: spendly), marca la casilla repo y pulsa Generate token.\n" +
             " 5. Copia el token que empieza con ghp_ (solo se muestra una vez).\n\n" +
             "Paso 4 — Vuelve a esta pantalla y pega el token en Token de GitHub. En Repositorio escribe: tu-usuario/mis-finanzas (el mismo nombre del Paso 2).\n\n" +
             "Paso 5 — Pulsa en orden: Paso 1 (probar y guardar), luego Paso 2 (subir mis datos).\n\n" +
@@ -888,7 +893,7 @@ public class MainActivity extends Activity {
     }
 
     private static final String TEXTO_PRIVACIDAD =
-            "POLÍTICA DE PRIVACIDAD — Mi Bolsillo\n\n" +
+            "POLÍTICA DE PRIVACIDAD — Spendly\n\n" +
             "1. Qué datos guardamos\n" +
             "Solo los que tú introduces: nombre de usuario, correo, contraseña (guardada como hash SHA-256, nunca en texto plano), pregunta y respuesta de seguridad (también hasheadas) y tus gastos con sus montos, fechas, tipos, moneda y tema.\n\n" +
             "2. Dónde se guardan\n" +
@@ -898,24 +903,24 @@ public class MainActivity extends Activity {
             "4. Responsabilidad\n" +
             "Eres responsable de cuidar tu contraseña y tu respuesta de seguridad. Si las olvidas y no tienes pregunta de seguridad configurada, no será posible recuperar la cuenta.\n\n" +
             "5. Cambios y contacto\n" +
-            "Puedes dejar de usar la app en cualquier momento; al desinstalarla se eliminan todos los datos locales. Dudas o sugerencias: abre un issue en github.com/MatthTorres/mi-bolsillo.\n\n" +
+            "Puedes dejar de usar la app en cualquier momento; al desinstalarla se eliminan todos los datos locales. Dudas o sugerencias: abre un issue en github.com/MatthTorres/spendly.\n\n" +
             "Última actualización: diciembre de 2026.";
 
     private static final String TEXTO_SOBRE =
-            "SOBRE NOSOTROS — Mi Bolsillo\n\n" +
-            "Mi Bolsillo es una aplicación independiente y de código abierto para anotar gastos diarios desde el celular y dejar atrás la hoja de cálculo.\n\n" +
+            "SOBRE NOSOTROS — Spendly\n\n" +
+            "Spendly es una aplicación independiente y de código abierto para anotar gastos diarios desde el celular y dejar atrás la hoja de cálculo.\n\n" +
             "• Licencia: MIT (código abierto)\n" +
-            "• Código fuente: github.com/MatthTorres/mi-bolsillo\n" +
+            "• Código fuente: github.com/MatthTorres/spendly\n" +
             "• Sin publicidad, sin cuentas en la nube obligatorias y sin rastreo.\n" +
             "• Tus datos siempre en tu teléfono, con respaldo opcional en tu GitHub.\n\n" +
             "¿Por qué existe? Porque anotar gastos debería tomar segundos, no una tarde frente a la computadora.\n\n" +
             "¿Sugerencias o errores? Abre un issue en el repositorio de GitHub y lo revisamos.\n\n" +
-            "Gracias por usar Mi Bolsillo 💚.";
+            "Gracias por usar Spendly 💚.";
 
     private static final String TEXTO_TERMINOS =
-            "TÉRMINOS DE USO — Mi Bolsillo\n\n" +
+            "TÉRMINOS DE USO — Spendly\n\n" +
             "1. Uso de la app\n" +
-            "Mi Bolsillo es una herramienta personal y gratuita para anotar tus gastos diarios. " +
+            "Spendly es una herramienta personal y gratuita para anotar tus gastos diarios. " +
             "No tiene publicidad, no vende datos y no realiza cobros.\n\n" +
             "2. Tus datos\n" +
             "Tus gastos, perfil y usuarios se guardan localmente en tu teléfono. " +
@@ -933,7 +938,7 @@ public class MainActivity extends Activity {
             "6. Cambios en estos términos\n" +
             "Pueden actualizarse en futuras versiones de la app. El uso continuo implica la aceptación de la versión vigente.\n\n" +
             "7. Licencia\n" +
-            "Código abierto bajo licencia MIT: github.com/MatthTorres/mi-bolsillo\n\n" +
+            "Código abierto bajo licencia MIT: github.com/MatthTorres/spendly\n\n" +
             "Última actualización: diciembre de 2026.";
 
     private void mostrarTerminos() {

@@ -16,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:layout_gravity="center_horizontal"
-            android:text="💰 Mi Bolsillo"
+            android:text="💰 Spendly"
             android:textColor="@color/primario"
             android:textSize="32sp"
             android:textStyle="bold" />

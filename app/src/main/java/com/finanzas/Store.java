@@ -493,6 +493,24 @@ public class Store {
         return null;
     }
 
+    // ---- Monedas ----
+    public static final String[] MONEDAS = {
+        "EUR", "USD", "COP", "MXN", "GBP", "BRL", "ARS", "CLP",
+        "PEN", "JPY", "CAD", "AUD", "CHF", "CNY", "INR"
+    };
+
+    // Símbolo para mostrar junto a los montos
+    public static String monedaTexto() {
+        String m = getMoneda();
+        if ("EUR".equals(m) || "€".equals(m)) return "€";
+        if ("USD".equals(m) || "$".equals(m)) return "$";
+        if ("GBP".equals(m)) return "£";
+        if ("JPY".equals(m) || "CNY".equals(m)) return "¥";
+        if ("BRL".equals(m)) return "R$";
+        if ("INR".equals(m)) return "₹";
+        return m;
+    }
+
     public static void logout() {
         setPrefsString("session", "");
     }
