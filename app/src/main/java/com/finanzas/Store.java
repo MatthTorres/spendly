@@ -505,7 +505,7 @@ public class Store {
         "UYU", "PYG", "BOB", "DOP", "VES", "GTQ", "HNL", "NIO",
         "CRC", "PAB", "CUP", "JMD", "TTD",
         // Resto del mundo
-        "GBP", "JPY", "CAD", "AUD", "CHF", "CNY", "INR"
+        "GBP", "PLN", "JPY", "CAD", "AUD", "CHF", "CNY", "INR"
     };
 
     // Símbolo para mostrar junto a los montos
@@ -521,6 +521,7 @@ public class Store {
         if ("CRC".equals(m)) return "₡";
         if ("PAB".equals(m)) return "B/.";
         if ("GTQ".equals(m)) return "Q";
+        if ("PLN".equals(m)) return "zł";
         return m;
     }
 
