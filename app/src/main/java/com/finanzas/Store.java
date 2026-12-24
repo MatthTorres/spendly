@@ -499,8 +499,13 @@ public class Store {
 
     // ---- Monedas ----
     public static final String[] MONEDAS = {
-        "EUR", "USD", "COP", "MXN", "GBP", "BRL", "ARS", "CLP",
-        "PEN", "JPY", "CAD", "AUD", "CHF", "CNY", "INR"
+        "EUR", "USD",
+        // Latinoamérica
+        "COP", "MXN", "BRL", "ARS", "CLP", "PEN",
+        "UYU", "PYG", "BOB", "DOP", "VES", "GTQ", "HNL", "NIO",
+        "CRC", "PAB", "CUP", "JMD", "TTD",
+        // Resto del mundo
+        "GBP", "JPY", "CAD", "AUD", "CHF", "CNY", "INR"
     };
 
     // Símbolo para mostrar junto a los montos
@@ -512,6 +517,10 @@ public class Store {
         if ("JPY".equals(m) || "CNY".equals(m)) return "¥";
         if ("BRL".equals(m)) return "R$";
         if ("INR".equals(m)) return "₹";
+        if ("PYG".equals(m)) return "₲";
+        if ("CRC".equals(m)) return "₡";
+        if ("PAB".equals(m)) return "B/.";
+        if ("GTQ".equals(m)) return "Q";
         return m;
     }
 
