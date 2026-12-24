@@ -39,6 +39,17 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btnExportar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_boton_secundario"
+        android:elevation="0dp"
+        android:text="📥 Descargar hoja de cálculo"
+        android:textColor="@color/primario"
+        android:textSize="15sp" />
+
     <ListView
         android:id="@+id/listGastos"
         android:layout_width="match_parent"

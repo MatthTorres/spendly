@@ -1,14 +1,22 @@
 package com.finanzas;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
@@ -29,9 +37,14 @@ import android.widget.Toast;
 import com.finanzas.Store.Gasto;
 import com.finanzas.Store.Usuario;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +71,7 @@ public class MainActivity extends Activity {
     private Calendar selFecha;
     private Calendar selHora;
     private static boolean volverAjustes = false;
+    private String csvPendiente = null;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -683,6 +697,10 @@ public class MainActivity extends Activity {
         setContent(R.layout.lista);
         mostrarBarra(true);
         resaltarTab(2);
+        Button btnExportar = (Button) findViewById(R.id.btnExportar);
+        btnExportar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { exportarCsv(); }
+        });
         listGastos = (ListView) findViewById(R.id.listGastos);
         tvTotal = (TextView) findViewById(R.id.tvTotal);
         Button btnAnadir = (Button) findViewById(R.id.btnAnadir);
@@ -1230,6 +1248,93 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
+    }
+
+    // ---- Exportar gastos a hoja de cálculo (CSV) ----
+    private void exportarCsv() {
+        List<Gasto> gastos = Store.loadGastos();
+        if (gastos.isEmpty()) {
+            toast("No hay gastos para exportar");
+            return;
+        }
+        List<Gasto> orden = new ArrayList<Gasto>(gastos);
+        Collections.sort(orden, new Comparator<Gasto>() {
+            public int compare(Gasto a, Gasto b) {
+                if (a.fecha != b.fecha) return Long.compare(b.fecha, a.fecha);
+                return Long.compare(b.hora, a.hora);
+            }
+        });
+        StringBuilder sb = new StringBuilder();
+        sb.append('\uFEFF'); // BOM para que Excel reconozca acentos
+        sb.append("Fecha;Hora;Nombre;Tipo;Monto;Moneda\n");
+        String moneda = Store.getMoneda();
+        for (Gasto g : orden) {
+            sb.append(campoCsv(fmtFecha(g.fecha))).append(';');
+            sb.append(campoCsv(fmtHora(g.hora))).append(';');
+            sb.append(campoCsv(g.nombre)).append(';');
+            sb.append(campoCsv(g.tipo)).append(';');
+            sb.append(String.format(Locale.US, "%.2f", g.monto).replace('.', ',')).append(';');
+            sb.append(campoCsv(moneda)).append('\n');
+        }
+        String csv = sb.toString();
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+            csvPendiente = csv;
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1001);
+            return;
+        }
+        guardarEnDescargas(csv);
+    }
+
+    private String campoCsv(String v) {
+        if (v == null) return "";
+        if (v.contains(";") || v.contains("\"") || v.contains("\n")) {
+            return "\"" + v.replace("\"", "\"\"") + "\"";
+        }
+        return v;
+    }
+
+    private void guardarEnDescargas(String csv) {
+        String nombre = "gastos_mi_bolsillo_" + fmtFecha(System.currentTimeMillis()).replace("/", "-") + ".csv";
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, nombre);
+                values.put(MediaStore.Downloads.MIME_TYPE, "text/csv");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                ContentResolver cr = getContentResolver();
+                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                OutputStream os = cr.openOutputStream(uri);
+                os.write(csv.getBytes("UTF-8"));
+                os.close();
+                values.clear();
+                values.put(MediaStore.Downloads.IS_PENDING, 0);
+                cr.update(uri, values, null, null);
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, nombre);
+                OutputStream os = new FileOutputStream(f);
+                os.write(csv.getBytes("UTF-8"));
+                os.close();
+            }
+            toast("✅ Archivo guardado en Descargas: " + nombre);
+        } catch (Exception e) {
+            toast("No se pudo guardar: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 1001 && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                && csvPendiente != null) {
+            guardarEnDescargas(csvPendiente);
+        }
+        csvPendiente = null;
     }
 
     private void alternarContrasena(EditText campo) {
