@@ -1276,6 +1276,12 @@ public class MainActivity extends Activity {
             sb.append(String.format(Locale.US, "%.2f", g.monto).replace('.', ',')).append(';');
             sb.append(campoCsv(moneda)).append('\n');
         }
+        double total = 0;
+        for (Gasto g : orden) total += g.monto;
+        sb.append('\n');
+        sb.append("TOTAL;;;;");
+        sb.append(String.format(Locale.US, "%.2f", total).replace('.', ',')).append(';');
+        sb.append(campoCsv(moneda)).append('\n');
         String csv = sb.toString();
         if (Build.VERSION.SDK_INT < 29
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
