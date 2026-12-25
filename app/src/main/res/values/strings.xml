@@ -127,6 +127,9 @@
     <string name="msg_no_compartir">No se pudo compartir</string>
     <string name="msg_historial_borrado">Historial borrado</string>
     <string name="csv_header">Fecha;Hora;Nombre;Tipo;Monto;Moneda</string>
+    <string name="dlg_editar_gasto">Editar gasto</string>
+    <string name="msg_gasto_act">Gasto actualizado</string>
+    <string name="li_ayuda">Consejo: mantén presionado un gasto para editarlo.</string>
 
     <!-- ===== Tipos ===== -->
     <string name="dlg_eliminar_tipo">Eliminar tipo</string>

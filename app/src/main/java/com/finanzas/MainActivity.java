@@ -28,6 +28,7 @@ import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.Button;
@@ -758,6 +759,12 @@ public class MainActivity extends Activity {
         double total = 0;
         for (Gasto g : gastos) total += g.monto;
         listGastos.setAdapter(new GastoAdapter(gastos));
+        listGastos.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                dialogoEditarGasto(gastos.get(position));
+                return true;
+            }
+        });
         tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.monedaTexto());
 
         btnAnadir.setOnClickListener(new View.OnClickListener() {
@@ -1298,6 +1305,79 @@ public class MainActivity extends Activity {
                                 public String run() { return Store.pushUsuarios(); }
                             }, null);
                         }
+                    }
+                })
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
+                .show();
+    }
+
+    // ---- Editar gasto (manteniendo presionado) ----
+    private void dialogoEditarGasto(final Gasto g) {
+        final EditText campoMonto = new EditText(this);
+        campoMonto.setText(String.format(Locale.US, "%.2f", g.monto));
+        campoMonto.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        campoMonto.setHint(getString(R.string.hint_monto));
+        final EditText campoNombre = new EditText(this);
+        campoNombre.setText(g.nombre);
+        campoNombre.setHint(getString(R.string.ag_nombre));
+
+        LinearLayout env = new LinearLayout(this);
+        env.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(16);
+        env.setPadding(p, 0, p, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+
+        TextView lblMonto = new TextView(this);
+        lblMonto.setText(getString(R.string.ag_cuanto));
+        lblMonto.setTextColor(getResources().getColor(R.color.texto));
+        env.addView(lblMonto, lp);
+        env.addView(campoMonto, lp);
+
+        TextView lblNombre = new TextView(this);
+        lblNombre.setText(getString(R.string.ag_nombre));
+        lblNombre.setTextColor(getResources().getColor(R.color.texto));
+        lblNombre.setPadding(0, dp(8), 0, 0);
+        env.addView(lblNombre, lp);
+        env.addView(campoNombre, lp);
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.dlg_editar_gasto))
+                .setView(env)
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        double monto;
+                        try {
+                            monto = Double.parseDouble(campoMonto.getText().toString().trim());
+                        } catch (NumberFormatException e) {
+                            toast(getString(R.string.msg_monto_invalido));
+                            return;
+                        }
+                        if (monto <= 0) {
+                            toast(getString(R.string.msg_monto_cero));
+                            return;
+                        }
+                        String nombre = campoNombre.getText().toString().trim();
+                        if (nombre.isEmpty()) {
+                            toast(getString(R.string.msg_nombre_gasto));
+                            return;
+                        }
+                        List<Gasto> lista = Store.loadGastos();
+                        for (Gasto x : lista) {
+                            if (x.id == g.id) {
+                                x.monto = monto;
+                                x.nombre = nombre;
+                                break;
+                            }
+                        }
+                        Store.saveGastos(lista);
+                        toast(getString(R.string.msg_gasto_act));
+                        if (GitHub.isConfigured()) {
+                            syncEnHilo(new SyncTask() {
+                                public String run() { return Store.pushGastos(); }
+                            }, null);
+                        }
+                        showLista();
                     }
                 })
                 .setNegativeButton(getString(R.string.btn_cancelar), null)
