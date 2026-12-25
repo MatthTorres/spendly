@@ -14,8 +14,8 @@ android {
         applicationId 'com.finanzas.app'
         minSdk 24
         targetSdk 34
-        versionCode 18
-        versionName '3.1.0'
+        versionCode 19
+        versionName '3.2.0'
     }
     buildToolsVersion '34.0.0'
     signingConfigs {
@@ -47,6 +47,8 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20180813'
     testImplementation 'org.robolectric:robolectric:4.11.1'
+    // OCR en el dispositivo (sin internet) para leer facturas
+    implementation 'com.google.mlkit:text-recognition:16.0.0'
 }
 
 

@@ -130,6 +130,17 @@
     <string name="dlg_editar_gasto">Edit expense</string>
     <string name="msg_gasto_act">Expense updated</string>
     <string name="li_ayuda">Tip: press and hold an expense to edit it.</string>
+    <string name="btn_tomar_foto">📷 Take photo of the receipt</string>
+    <string name="btn_quitar_foto">Remove photo</string>
+    <string name="btn_ver_foto">View photo</string>
+    <string name="msg_leyendo">Reading receipt...</string>
+    <string name="msg_datos_leidos">Details read from the receipt</string>
+    <string name="msg_sin_datos">Could not read details; enter them manually</string>
+    <string name="msg_ocr_fallo">Could not read the photo</string>
+    <string name="msg_no_visor">No app to view the photo</string>
+    <string name="msg_foto_lista">Receipt photo attached</string>
+    <string name="msg_foto_quitada">Photo removed</string>
+    <string name="msg_camara_fallo">Could not open the camera</string>
 
     <!-- ===== Tipos ===== -->
     <string name="dlg_eliminar_tipo">Delete type</string>

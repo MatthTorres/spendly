@@ -130,6 +130,17 @@
     <string name="dlg_editar_gasto">Editar gasto</string>
     <string name="msg_gasto_act">Gasto atualizado</string>
     <string name="li_ayuda">Dica: mantenha pressionado um gasto para editá-lo.</string>
+    <string name="btn_tomar_foto">📷 Tirar foto do recibo</string>
+    <string name="btn_quitar_foto">Remover foto</string>
+    <string name="btn_ver_foto">Ver foto</string>
+    <string name="msg_leyendo">Lendo o recibo...</string>
+    <string name="msg_datos_leidos">Dados lidos do recibo</string>
+    <string name="msg_sin_datos">Não foi possível ler dados; digite-os manualmente</string>
+    <string name="msg_ocr_fallo">Não foi possível ler a foto</string>
+    <string name="msg_no_visor">Nenhum app para ver a foto</string>
+    <string name="msg_foto_lista">Foto do recibo anexada</string>
+    <string name="msg_foto_quitada">Foto removida</string>
+    <string name="msg_camara_fallo">Não foi possível abrir a câmera</string>
 
     <!-- ===== Tipos ===== -->
     <string name="dlg_eliminar_tipo">Excluir tipo</string>

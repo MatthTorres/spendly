@@ -120,6 +120,38 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <Button
+                android:id="@+id/btnTomarFoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_boton_secundario"
+                android:elevation="0dp"
+                android:text="@string/btn_tomar_foto"
+                android:textColor="@color/primario"
+                android:textSize="15sp" />
+
+            <ImageView
+                android:id="@+id/imgFoto"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card"
+                android:contentDescription="@string/btn_ver_foto"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnQuitarFoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_boton_peligro"
+                android:elevation="0dp"
+                android:text="@string/btn_quitar_foto"
+                android:textColor="@color/peligro"
+                android:visibility="gone" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

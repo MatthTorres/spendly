@@ -17,6 +17,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -35,6 +37,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
@@ -45,8 +48,16 @@ import android.widget.Toast;
 import com.finanzas.Store.Gasto;
 import com.finanzas.Store.Usuario;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -74,6 +85,9 @@ public class MainActivity extends Activity {
     private EditText etHora;
     private EditText etNombreDescripcion;
     private String tipoSeleccionado;
+    private String fotoUri = null;
+    private String fotoUriPendiente = null;
+    private boolean fotoPendientePermiso = false;
     private ListView listGastos;
     private TextView tvTotal;
     private Calendar selFecha;
@@ -674,6 +688,29 @@ public class MainActivity extends Activity {
         tipoSeleccionado = Store.getTipoPorDefecto();
         dibujarTipos();
 
+        // foto de la factura
+        fotoUri = null;
+        final ImageView imgFoto = (ImageView) findViewById(R.id.imgFoto);
+        final Button btnQuitarFoto = (Button) findViewById(R.id.btnQuitarFoto);
+        imgFoto.setVisibility(View.GONE);
+        btnQuitarFoto.setVisibility(View.GONE);
+        Button btnTomarFoto = (Button) findViewById(R.id.btnTomarFoto);
+        btnTomarFoto.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { tomarFoto(); }
+        });
+        imgFoto.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { if (fotoUri != null) verFoto(fotoUri); }
+        });
+        btnQuitarFoto.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                borrarArchivoFoto(fotoUri);
+                fotoUri = null;
+                imgFoto.setVisibility(View.GONE);
+                v.setVisibility(View.GONE);
+                toast(getString(R.string.msg_foto_quitada));
+            }
+        });
+
         btnCambiarFecha.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
@@ -730,6 +767,7 @@ public class MainActivity extends Activity {
         g.hora = selHora.getTimeInMillis();
         g.nombre = nombre;
         g.tipo = tipo;
+        g.foto = fotoUri == null ? "" : fotoUri;
         List<Gasto> gastos = Store.loadGastos();
         gastos.add(g);
         Store.saveGastos(gastos);
@@ -763,6 +801,14 @@ public class MainActivity extends Activity {
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
                 dialogoEditarGasto(gastos.get(position));
                 return true;
+            }
+        });
+        listGastos.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Gasto g = gastos.get(position);
+                if (g.foto != null && !g.foto.isEmpty()) {
+                    dialogoFotoGasto(g);
+                }
             }
         });
         tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.monedaTexto());
@@ -800,7 +846,8 @@ public class MainActivity extends Activity {
             TextView detalle = (TextView) v.findViewById(R.id.tvFilaDetalle);
             TextView monto = (TextView) v.findViewById(R.id.tvFilaMonto);
             nombre.setText(g.nombre);
-            detalle.setText(g.tipo + " · " + fmtFecha(g.fecha) + " " + fmtHora(g.hora));
+            detalle.setText(g.tipo + " · " + fmtFecha(g.fecha) + " " + fmtHora(g.hora)
+                    + (g.foto != null && !g.foto.isEmpty() ? " · 📷" : ""));
             monto.setText(String.format(Locale.US, "%.2f", g.monto) + " " + Store.monedaTexto());
             return v;
         }
@@ -1384,6 +1431,294 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    private void dialogoFotoGasto(final Gasto g) {
+        new AlertDialog.Builder(this)
+                .setTitle(g.nombre)
+                .setItems(new String[]{
+                        getString(R.string.btn_ver_foto),
+                        getString(R.string.btn_quitar_foto),
+                        getString(R.string.btn_cancelar)},
+                        new DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) {
+                                    verFoto(g.foto);
+                                } else if (which == 1) {
+                                    borrarArchivoFoto(g.foto);
+                                    g.foto = "";
+                                    List<Gasto> lista = Store.loadGastos();
+                                    for (Gasto x : lista) {
+                                        if (x.id == g.id) {
+                                            x.foto = "";
+                                            break;
+                                        }
+                                    }
+                                    Store.saveGastos(lista);
+                                    toast(getString(R.string.msg_foto_quitada));
+                                    if (GitHub.isConfigured()) {
+                                        syncEnHilo(new SyncTask() {
+                                            public String run() { return Store.pushGastos(); }
+                                        }, null);
+                                    }
+                                    showLista();
+                                }
+                            }
+                        })
+                .show();
+    }
+
+    // ---- Fotos de facturas ----
+    private static final int REQ_FOTO = 1010;
+
+    private void tomarFoto() {
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+            fotoPendientePermiso = true;
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1003);
+            return;
+        }
+        try {
+            ContentValues valores = new ContentValues();
+            valores.put(MediaStore.Images.Media.DISPLAY_NAME, "factura_" + System.currentTimeMillis() + ".jpg");
+            valores.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= 29) {
+                valores.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Spendly");
+            }
+            Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores);
+            if (uri == null) {
+                toast(getString(R.string.msg_camara_fallo));
+                return;
+            }
+            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            fotoUriPendiente = uri.toString();
+            startActivityForResult(i, REQ_FOTO);
+        } catch (Exception e) {
+            toast(getString(R.string.msg_camara_fallo));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FOTO && fotoUriPendiente != null) {
+            if (resultCode == RESULT_OK) {
+                String vieja = fotoUri;
+                fotoUri = fotoUriPendiente;
+                if (vieja != null && !vieja.equals(fotoUri)) borrarArchivoFoto(vieja);
+                mostrarFotoFormulario(fotoUri);
+                toast(getString(R.string.msg_foto_lista));
+                leerDatosFactura(fotoUri);
+            } else {
+                borrarArchivoFoto(fotoUriPendiente);
+            }
+            fotoUriPendiente = null;
+        }
+    }
+
+    private void mostrarFotoFormulario(String uriStr) {
+        ImageView imgFoto = (ImageView) findViewById(R.id.imgFoto);
+        Button btnQuitarFoto = (Button) findViewById(R.id.btnQuitarFoto);
+        if (imgFoto == null) return;
+        try {
+            Uri uri = Uri.parse(uriStr);
+            BitmapFactory.Options op = new BitmapFactory.Options();
+            op.inJustDecodeBounds = true;
+            InputStream is1 = getContentResolver().openInputStream(uri);
+            BitmapFactory.decodeStream(is1, null, op);
+            if (is1 != null) is1.close();
+            int escala = 1;
+            while (op.outWidth / escala / 2 >= 1024 && op.outHeight / escala / 2 >= 1024) escala *= 2;
+            BitmapFactory.Options op2 = new BitmapFactory.Options();
+            op2.inSampleSize = escala;
+            InputStream is2 = getContentResolver().openInputStream(uri);
+            Bitmap bmp = BitmapFactory.decodeStream(is2, null, op2);
+            if (is2 != null) is2.close();
+            imgFoto.setImageBitmap(bmp);
+            imgFoto.setVisibility(View.VISIBLE);
+            btnQuitarFoto.setVisibility(View.VISIBLE);
+        } catch (Exception e) {
+        }
+    }
+
+    private void borrarArchivoFoto(String uriStr) {
+        if (uriStr == null || uriStr.isEmpty()) return;
+        try {
+            getContentResolver().delete(Uri.parse(uriStr), null, null);
+        } catch (Exception e) {
+        }
+    }
+
+    private void verFoto(String uriStr) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(Uri.parse(uriStr), "image/*");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(i);
+        } catch (Exception e) {
+            toast(getString(R.string.msg_no_visor));
+        }
+    }
+
+    // ---- Lectura de la factura (OCR en el dispositivo) ----
+    private void leerDatosFactura(final String uriStr) {
+        toast(getString(R.string.msg_leyendo));
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    InputImage imagen = InputImage.fromFilePath(MainActivity.this, Uri.parse(uriStr));
+                    TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                            .process(imagen)
+                            .addOnSuccessListener(new OnSuccessListener<Text>() {
+                                public void onSuccess(final Text resultado) {
+                                    runOnUiThread(new Runnable() {
+                                        public void run() {
+                                            aplicarDatosFactura(resultado.getText());
+                                        }
+                                    });
+                                }
+                            })
+                            .addOnFailureListener(new OnFailureListener() {
+                                public void onFailure(Exception e) {
+                                    runOnUiThread(new Runnable() {
+                                        public void run() {
+                                            toast(getString(R.string.msg_ocr_fallo));
+                                        }
+                                    });
+                                }
+                            });
+                } catch (Exception e) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            toast(getString(R.string.msg_ocr_fallo));
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void aplicarDatosFactura(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            toast(getString(R.string.msg_sin_datos));
+            return;
+        }
+        Double monto = extraerMonto(texto);
+        Long fechaMs = extraerFecha(texto);
+        boolean ok = false;
+        if (monto != null) {
+            etMonto.setText(String.format(Locale.US, "%.2f", monto));
+            ok = true;
+        }
+        if (fechaMs != null) {
+            selFecha.setTimeInMillis(fechaMs);
+            etFecha.setText(fmtFecha(fechaMs));
+            ok = true;
+        }
+        if (ok) {
+            toast(getString(R.string.msg_datos_leidos));
+        } else {
+            toast(getString(R.string.msg_sin_datos));
+        }
+    }
+
+    private static final java.util.regex.Pattern PATRON_MONTO =
+            java.util.regex.Pattern.compile("\\d{1,3}(?:[.,\\s]\\d{3})+(?:[.,]\\d{2})?|\\d+(?:[.,]\\d{2})?");
+
+    private Double extraerMonto(String texto) {
+        String[] lineas = texto.split("\n");
+        // 1) líneas con palabras clave de total
+        for (String linea : lineas) {
+            String l = linea.toLowerCase(Locale.US);
+            if (l.contains("total") || l.contains("importe") || l.contains("a pagar")
+                    || l.contains("monto") || l.contains("son:")) {
+                Double m = ultimoMonto(linea);
+                if (m != null && m > 0) return m;
+            }
+        }
+        // 2) fallback: el monto con decimales más grande del ticket
+        Double mejor = null;
+        for (String linea : lineas) {
+            java.util.regex.Matcher mat = PATRON_MONTO.matcher(linea);
+            while (mat.find()) {
+                String token = mat.group();
+                if (!token.contains(".") && !token.contains(",")) continue;
+                Double m = parseNumero(token);
+                if (m != null && m >= 0.01 && (mejor == null || m > mejor)) mejor = m;
+            }
+        }
+        return mejor;
+    }
+
+    private Double ultimoMonto(String linea) {
+        Double ultimo = null;
+        java.util.regex.Matcher mat = PATRON_MONTO.matcher(linea);
+        while (mat.find()) {
+            Double m = parseNumero(mat.group());
+            if (m != null && m > 0) ultimo = m;
+        }
+        return ultimo;
+    }
+
+    private Double parseNumero(String s) {
+        if (s == null) return null;
+        s = s.replace(" ", "").replace("\u00A0", "");
+        if (s.isEmpty()) return null;
+        boolean hayPunto = s.indexOf('.') >= 0;
+        boolean hayComa = s.indexOf(',') >= 0;
+        if (hayPunto && hayComa) {
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                s = s.replace(".", "").replace(',', '.');
+            } else {
+                s = s.replace(",", "");
+            }
+        } else if (hayComa) {
+            int iC = s.lastIndexOf(',');
+            if (s.length() - iC - 1 == 2) s = s.replace(',', '.');
+            else s = s.replace(",", "");
+        } else if (hayPunto) {
+            int iP = s.lastIndexOf('.');
+            if (s.length() - iP - 1 == 3) s = s.replace(".", "");
+        }
+        try {
+            return Double.parseDouble(s);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Long extraerFecha(String texto) {
+        java.util.regex.Matcher m1 = java.util.regex.Pattern
+                .compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})\\b")
+                .matcher(texto);
+        while (m1.find()) {
+            int dia = Integer.parseInt(m1.group(1));
+            int mes = Integer.parseInt(m1.group(2));
+            int anio = Integer.parseInt(m1.group(3));
+            if (anio < 100) anio += 2000;
+            Long r = fechaValida(anio, mes, dia);
+            if (r != null) return r;
+        }
+        java.util.regex.Matcher m2 = java.util.regex.Pattern
+                .compile("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b")
+                .matcher(texto);
+        while (m2.find()) {
+            Long r = fechaValida(Integer.parseInt(m2.group(1)),
+                    Integer.parseInt(m2.group(2)), Integer.parseInt(m2.group(3)));
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private Long fechaValida(int anio, int mes, int dia) {
+        if (anio < 2000 || anio > 2100 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(anio, mes - 1, dia, 0, 0, 0);
+        return c.getTimeInMillis();
+    }
+
     // ---- Exportar gastos a hoja de cálculo (CSV) ----
     private void exportarCsv() {
         List<Gasto> gastos = Store.loadGastos();
@@ -1615,6 +1950,13 @@ public class MainActivity extends Activity {
             }
         } else if (requestCode == 1002 && csvPendiente != null) {
             guardarEnDescargas(csvPendiente);
+        } else if (requestCode == 1003) {
+            if (concedido && fotoPendientePermiso) {
+                tomarFoto();
+            } else if (!concedido) {
+                toast(getString(R.string.msg_sin_permiso_alm));
+            }
+            fotoPendientePermiso = false;
         }
         csvPendiente = null;
     }

@@ -130,6 +130,17 @@
     <string name="dlg_editar_gasto">Editar gasto</string>
     <string name="msg_gasto_act">Gasto actualizado</string>
     <string name="li_ayuda">Consejo: mantén presionado un gasto para editarlo.</string>
+    <string name="btn_tomar_foto">📷 Tomar foto de la factura</string>
+    <string name="btn_quitar_foto">Quitar foto</string>
+    <string name="btn_ver_foto">Ver foto</string>
+    <string name="msg_leyendo">Leyendo la factura...</string>
+    <string name="msg_datos_leidos">Datos leídos de la factura</string>
+    <string name="msg_sin_datos">No se pudieron leer datos; ingrésalos manualmente</string>
+    <string name="msg_ocr_fallo">No se pudo leer la foto</string>
+    <string name="msg_no_visor">No hay app para ver la foto</string>
+    <string name="msg_foto_lista">Foto adjunta a la factura</string>
+    <string name="msg_foto_quitada">Foto quitada</string>
+    <string name="msg_camara_fallo">No se pudo abrir la cámara</string>
 
     <!-- ===== Tipos ===== -->
     <string name="dlg_eliminar_tipo">Eliminar tipo</string>

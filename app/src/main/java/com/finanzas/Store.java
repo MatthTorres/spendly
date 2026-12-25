@@ -26,6 +26,7 @@ public class Store {
         public long hora;
         public String nombre;
         public String tipo;
+        public String foto = "";
     }
 
     public static class Usuario {
@@ -215,6 +216,7 @@ public class Store {
                 g.hora = o.getLong("hora");
                 g.nombre = o.getString("nombre");
                 g.tipo = o.getString("tipo");
+                g.foto = o.optString("foto", "");
                 list.add(g);
             }
         } catch (Exception e) {
@@ -242,6 +244,7 @@ public class Store {
                 o.put("hora", g.hora);
                 o.put("nombre", g.nombre);
                 o.put("tipo", g.tipo);
+                o.put("foto", g.foto == null ? "" : g.foto);
                 arr.put(o);
             }
         } catch (Exception e) {
