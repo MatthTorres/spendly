@@ -150,14 +150,6 @@ public class Store {
 
 
     // ---- Recuperación de contraseña ----
-    public static final String[] PREGUNTAS = {
-        "¿Nombre de tu primera mascota?",
-        "¿Nombre de tu ciudad de nacimiento?",
-        "¿Nombre de tu escuela favorita?",
-        "¿Nombre de tu mejor amigo de la infancia?",
-        "¿Cómo se llama tu madre?"
-    };
-
     public static String hashRespuesta(String correo, String resp) {
         return hashPassword(correo, resp == null ? "" : resp.trim().toLowerCase());
     }
@@ -179,14 +171,14 @@ public class Store {
     // null = todo bien, o mensaje de error
     public static String recuperarContrasena(String correo, String respuesta, String nueva) {
         Usuario u = findUser(correo);
-        if (u == null) return "No existe ninguna cuenta con ese correo";
+        if (u == null) return "no_cuenta";
         if (u.pregunta == null || u.pregunta.isEmpty()) {
-            return "Esa cuenta no tiene pregunta de seguridad configurada";
+            return "sin_pregunta";
         }
         if (!u.respuesta.equals(hashRespuesta(correo, respuesta))) {
-            return "La respuesta es incorrecta";
+            return "respuesta_mala";
         }
-        if (nueva == null || nueva.isEmpty()) return "Escribe una contraseña nueva";
+        if (nueva == null || nueva.isEmpty()) return "pass_vacia";
         u.password = hashPassword(correo, nueva);
         saveUser(u);
         return null;
@@ -298,7 +290,7 @@ public class Store {
     }
 
     public static String getTema() {
-        return prefsString(scope("tema"), "automático");
+        return prefsString(scope("tema"), "auto");
     }
 
     public static void setTema(String v) {
@@ -327,12 +319,12 @@ public class Store {
     public static String cambiarCorreo(String nuevo) {
         nuevo = nuevo == null ? "" : nuevo.trim();
         String antiguo = getSession();
-        if (nuevo.isEmpty()) return "El correo no puede estar vacío";
-        if (!nuevo.contains("@") || !nuevo.contains(".")) return "Escribe un correo válido";
+        if (nuevo.isEmpty()) return "vacio";
+        if (!nuevo.contains("@") || !nuevo.contains(".")) return "invalido";
         if (nuevo.equalsIgnoreCase(antiguo)) return null;
-        if (findUser(nuevo) != null) return "Ese correo ya está en uso";
+        if (findUser(nuevo) != null) return "en_uso";
         Usuario u = findUser(antiguo);
-        if (u == null) return "No se encontró la cuenta";
+        if (u == null) return "no_cuenta";
         u.correo = nuevo;
         saveUser(u);
         borrarUsuario(antiguo);
@@ -456,7 +448,7 @@ public class Store {
     }
 
     public static String pushAll() {
-        if (!GitHub.isConfigured()) return "Configura GitHub primero";
+        if (!GitHub.isConfigured()) return "sin_config";
         String e = pushUsuarios();
         if (e != null) return e;
         e = pushPerfil();
@@ -486,7 +478,7 @@ public class Store {
     }
 
     public static String pullAll() {
-        if (!GitHub.isConfigured()) return "Configura GitHub primero";
+        if (!GitHub.isConfigured()) return "sin_config";
         String e = pullUsuarios();
         if (e != null) return e;
         String u = getSession();
@@ -495,6 +487,25 @@ public class Store {
             if (e != null) return e;
         }
         return null;
+    }
+
+    // ---- Idioma (global para toda la app) ----
+    public static String getIdioma() {
+        return prefsString("idioma", "es");
+    }
+
+    public static void setIdioma(String cod) {
+        setPrefsString("idioma", cod);
+    }
+
+    // ---- Tema en códigos para poder traducir las etiquetas ----
+    public static final String[] TEMA_CODIGOS = {"light", "dark", "auto"};
+
+    // Acepta valores antiguos: claro/oscuro/automático
+    public static String temaCodigo(String t) {
+        if ("claro".equals(t) || "light".equals(t)) return "light";
+        if ("oscuro".equals(t) || "dark".equals(t)) return "dark";
+        return "auto";
     }
 
     // ---- Monedas ----

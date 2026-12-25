@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Mis gastos"
+        android:text="@string/li_titulo"
         android:textColor="@color/texto"
         android:textSize="24sp"
         android:textStyle="bold" />
@@ -25,7 +25,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Total acumulado"
+            android:text="@string/li_total"
             android:textColor="#E6FFF8"
             android:textSize="13sp" />
 
@@ -46,7 +46,7 @@
         android:layout_marginTop="10dp"
         android:background="@drawable/bg_boton_secundario"
         android:elevation="0dp"
-        android:text="📥 Descargar hoja de cálculo"
+        android:text="@string/btn_descargar"
         android:textColor="@color/primario"
         android:textSize="15sp" />
 
@@ -72,7 +72,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_boton_primario"
             android:elevation="0dp"
-            android:text="➕ Añadir gasto"
+            android:text="@string/btn_anadir_gasto"
             android:textColor="#FFFFFF"
             android:textSize="15sp" />
 
@@ -84,7 +84,7 @@
             android:layout_weight="1"
             android:background="@drawable/bg_boton_peligro"
             android:elevation="0dp"
-            android:text="🗑 Limpiar"
+            android:text="@string/btn_limpiar"
             android:textColor="@color/peligro"
             android:textSize="15sp" />
     </LinearLayout>

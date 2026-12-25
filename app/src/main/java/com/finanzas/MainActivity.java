@@ -14,6 +14,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -76,21 +77,21 @@ public class MainActivity extends Activity {
     private TextView tvTotal;
     private Calendar selFecha;
     private Calendar selHora;
+    private static final String[] IDIOMAS_COD = {"es", "en", "pt"};
     private static boolean volverAjustes = false;
     private String csvPendiente = null;
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        String tema = "automático";
-        try {
-            tema = newBase.getSharedPreferences(Store.PREF, Context.MODE_PRIVATE)
-                    .getString("tema", "automático");
-        } catch (Exception e) {
-        }
+        SharedPreferences prefs = newBase.getSharedPreferences(Store.PREF, Context.MODE_PRIVATE);
+        String tema = Store.temaCodigo(prefs.getString("tema", "auto"));
+        String codIdioma = prefs.getString("idioma", "es");
+        Locale loc = new Locale(codIdioma);
+        Locale.setDefault(loc);
         boolean oscuro;
-        if ("oscuro".equals(tema)) {
+        if ("dark".equals(tema)) {
             oscuro = true;
-        } else if ("claro".equals(tema)) {
+        } else if ("light".equals(tema)) {
             oscuro = false;
         } else {
             int night = newBase.getResources().getConfiguration().uiMode
@@ -98,6 +99,7 @@ public class MainActivity extends Activity {
             oscuro = night == Configuration.UI_MODE_NIGHT_YES;
         }
         Configuration config = new Configuration(newBase.getResources().getConfiguration());
+        config.setLocale(loc);
         config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
                 | (oscuro ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
         super.attachBaseContext(newBase.createConfigurationContext(config));
@@ -125,12 +127,12 @@ public class MainActivity extends Activity {
     }
 
     private void aplicarTema() {
-        String tema = Store.getTema();
+        String tema = Store.temaCodigo(Store.getTema());
         boolean oscuro;
         int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        if ("oscuro".equals(tema)) {
+        if ("dark".equals(tema)) {
             oscuro = true;
-        } else if ("claro".equals(tema)) {
+        } else if ("light".equals(tema)) {
             oscuro = false;
         } else {
             oscuro = night == Configuration.UI_MODE_NIGHT_YES;
@@ -188,7 +190,7 @@ public class MainActivity extends Activity {
         resaltarTab(0);
 
         TextView tvSaludo = (TextView) findViewById(R.id.tvSaludo);
-        tvSaludo.setText("Hola, " + Store.getNombreUsuario() + " 👋");
+        tvSaludo.setText(getString(R.string.home_saludo, Store.getNombreUsuario()));
 
         List<Gasto> gastos = Store.loadGastos();
         double total = 0;
@@ -198,13 +200,17 @@ public class MainActivity extends Activity {
         tvTotal.setText(String.format(Locale.US, "%.2f", total) + " " + Store.monedaTexto());
 
         TextView tvConteo = (TextView) findViewById(R.id.tvHomeConteo);
-        tvConteo.setText(gastos.size() + (gastos.size() == 1 ? " gasto registrado" : " gastos registrados"));
+        if (gastos.size() == 1) {
+            tvConteo.setText(getString(R.string.home_count_one));
+        } else {
+            tvConteo.setText(getString(R.string.home_count_many, gastos.size()));
+        }
 
         TextView tvEstado = (TextView) findViewById(R.id.tvHomeEstado);
         if (GitHub.isConfigured()) {
-            tvEstado.setText("✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+            tvEstado.setText(getString(R.string.home_resp_ok, Store.prefsString("gh_repo", "")));
         } else {
-            tvEstado.setText("⚪ sin respaldo todavía");
+            tvEstado.setText(getString(R.string.home_resp_no));
         }
 
         findViewById(R.id.btnInicioAnadir).setOnClickListener(new View.OnClickListener() {
@@ -246,10 +252,10 @@ public class MainActivity extends Activity {
                 final String correo = etCorreo.getText().toString().trim();
                 final String pass = etPassword.getText().toString();
                 if (correo.isEmpty() || pass.isEmpty()) {
-                    toast("Completa correo y contraseña");
+                    toast(getString(R.string.msg_completa_login));
                     return;
                 }
-                toast("Validando...");
+                toast(getString(R.string.msg_validando));
                 new Thread(new Runnable() {
                     public void run() {
                         Store.pullUsuarios();
@@ -275,10 +281,10 @@ public class MainActivity extends Activity {
                         runOnUiThread(new Runnable() {
                             public void run() {
                                 if (!ok) {
-                                    toast("Correo o contraseña incorrectos");
+                                    toast(getString(R.string.msg_login_error));
                                     return;
                                 }
-                                toast("Sesión iniciada");
+                                toast(getString(R.string.msg_sesion));
                                 showInicio();
                             }
                         });
@@ -301,6 +307,14 @@ public class MainActivity extends Activity {
         btnVerTerminos.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { mostrarTerminos(); }
         });
+        final Spinner spIdioma = (Spinner) findViewById(R.id.spinnerIdioma);
+        ArrayAdapter<String> aIdi = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
+                getResources().getStringArray(R.array.idiomas));
+        spIdioma.setAdapter(aIdi);
+        String idiomActual = Store.getIdioma();
+        for (int i = 0; i < IDIOMAS_COD.length; i++) {
+            if (IDIOMAS_COD[i].equals(idiomActual)) { spIdioma.setSelection(i); break; }
+        }
         final Spinner spMonedaRegistro = (Spinner) findViewById(R.id.spinnerMonedaRegistro);
         ArrayAdapter<String> aMonReg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.MONEDAS);
         spMonedaRegistro.setAdapter(aMonReg);
@@ -308,7 +322,8 @@ public class MainActivity extends Activity {
             if ("USD".equals(Store.MONEDAS[i])) { spMonedaRegistro.setSelection(i); break; }
         }
         final Spinner spPregunta = (Spinner) findViewById(R.id.spinnerPregunta);
-        ArrayAdapter<String> aPreg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.PREGUNTAS);
+        final String[] preguntasArr = getResources().getStringArray(R.array.preguntas);
+        ArrayAdapter<String> aPreg = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, preguntasArr);
         spPregunta.setAdapter(aPreg);
         final EditText etRespuesta = (EditText) findViewById(R.id.etRespuesta);
         Button btnTogglePassReg = (Button) findViewById(R.id.btnTogglePassReg);
@@ -321,20 +336,20 @@ public class MainActivity extends Activity {
                 String correo = etCorreoRegistro.getText().toString().trim();
                 String pass = etPasswordRegistro.getText().toString();
                 if (nombre.isEmpty() || correo.isEmpty() || pass.isEmpty()) {
-                    toast("Completa nombre, correo y contraseña");
+                    toast(getString(R.string.msg_completa_registro));
                     return;
                 }
                 if (!cbAceptaTerminos.isChecked()) {
-                    toast("Debes aceptar los Términos de uso");
+                    toast(getString(R.string.msg_acepto));
                     return;
                 }
                 if (Store.findUser(correo) != null) {
-                    toast("El correo ya está registrado");
+                    toast(getString(R.string.msg_correo_registrado));
                     return;
                 }
                 String respuesta = etRespuesta.getText().toString().trim();
                 if (respuesta.isEmpty()) {
-                    toast("Responde la pregunta de seguridad (te servirá para recuperar tu contraseña)");
+                    toast(getString(R.string.msg_responde_pregunta));
                     return;
                 }
                 Usuario u = new Usuario();
@@ -347,12 +362,19 @@ public class MainActivity extends Activity {
                 Store.setSession(u.correo);
                 Store.setNombreUsuario(nombre);
                 Store.setMoneda((String) spMonedaRegistro.getSelectedItem());
-                toast("Cuenta creada");
-                showInicio();
+                String idiomSel = IDIOMAS_COD[spIdioma.getSelectedItemPosition()];
+                String idiomAntes = Store.getIdioma();
+                Store.setIdioma(idiomSel);
+                toast(getString(R.string.msg_cuenta_creada));
+                if (!idiomSel.equals(idiomAntes)) {
+                    recreate();
+                } else {
+                    showInicio();
+                }
                 if (GitHub.isConfigured()) {
                     syncEnHilo(new SyncTask() {
                         public String run() { return Store.pushAll(); }
-                    }, "Cuenta sincronizada con GitHub");
+                    }, getString(R.string.msg_cuenta_sync));
                 }
             }
         });
@@ -391,14 +413,26 @@ public class MainActivity extends Activity {
         }
         spinnerMoneda.setSelection(idxMoneda);
 
-        String[] temas = {"claro", "oscuro", "automático"};
+        String[] temas = getResources().getStringArray(R.array.temas);
         ArrayAdapter<String> aTema = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, temas);
         spinnerTema.setAdapter(aTema);
+        String temaCod = Store.temaCodigo(Store.getTema());
         int idxTema = 0;
-        for (int i = 0; i < temas.length; i++) {
-            if (temas[i].equals(Store.getTema())) { idxTema = i; break; }
+        for (int i = 0; i < Store.TEMA_CODIGOS.length; i++) {
+            if (Store.TEMA_CODIGOS[i].equals(temaCod)) { idxTema = i; break; }
         }
         spinnerTema.setSelection(idxTema);
+
+        Spinner spIdiomaAj = (Spinner) findViewById(R.id.spinnerIdiomaAjustes);
+        ArrayAdapter<String> aIdiAj = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item,
+                getResources().getStringArray(R.array.idiomas));
+        spIdiomaAj.setAdapter(aIdiAj);
+        String idiomAct = Store.getIdioma();
+        int idxIdi = 0;
+        for (int i = 0; i < IDIOMAS_COD.length; i++) {
+            if (IDIOMAS_COD[i].equals(idiomAct)) { idxIdi = i; break; }
+        }
+        spIdiomaAj.setSelection(idxIdi);
 
         btnGuardarPerfil.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { savePerfil(); }
@@ -406,15 +440,15 @@ public class MainActivity extends Activity {
         btnCerrarSesion.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Cerrar sesión")
-                        .setMessage("¿Quieres salir de tu cuenta? Tus datos quedan guardados en el teléfono.")
-                        .setPositiveButton("Cerrar sesión", new DialogInterface.OnClickListener() {
+                        .setTitle(getString(R.string.btn_cerrar_sesion))
+                        .setMessage(getString(R.string.msg_cerrar_sesion))
+                        .setPositiveButton(getString(R.string.btn_cerrar_sesion), new DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int which) {
                                 Store.logout();
                                 showLogin();
                             }
                         })
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton(getString(R.string.btn_cancelar), null)
                         .show();
             }
         });
@@ -428,11 +462,11 @@ public class MainActivity extends Activity {
         });
         Button btnPrivacidad = (Button) findViewById(R.id.btnPrivacidad);
         btnPrivacidad.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { mostrarTexto("Política de privacidad", TEXTO_PRIVACIDAD); }
+            public void onClick(View v) { mostrarTexto(getString(R.string.dlg_politica), getString(R.string.doc_privacidad)); }
         });
         Button btnSobreNosotros = (Button) findViewById(R.id.btnSobreNosotros);
         btnSobreNosotros.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { mostrarTexto("Sobre nosotros", TEXTO_SOBRE); }
+            public void onClick(View v) { mostrarTexto(getString(R.string.dlg_sobre), getString(R.string.doc_sobre)); }
         });
 
         // ---- Datos de la cuenta ----
@@ -465,9 +499,9 @@ public class MainActivity extends Activity {
         etGhBranch.setText(Store.prefsString("gh_branch", ""));
         final TextView tvGhEstado = (TextView) findViewById(R.id.tvGhEstado);
         if (GitHub.isConfigured()) {
-            tvGhEstado.setText("Estado: ✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+            tvGhEstado.setText(getString(R.string.gh_estado_ok, Store.prefsString("gh_repo", "")));
         } else {
-            tvGhEstado.setText("Estado: ⚪ sin respaldo todavía");
+            tvGhEstado.setText(getString(R.string.gh_estado_sin));
         }
         Button btnGhGuia = (Button) findViewById(R.id.btnGhGuia);
         btnGhGuia.setOnClickListener(new View.OnClickListener() {
@@ -478,15 +512,15 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
                 if (!GitHub.isConfigured()) {
-                    toast("Pega el token y el repositorio");
+                    toast(getString(R.string.msg_pegar_token));
                     return;
                 }
-                toast("Probando conexión...");
+                toast(getString(R.string.msg_probando));
                 syncEnHilo(new SyncTask() {
                     public String run() { return GitHub.testConnection(); }
-                }, "Conexión correcta. Ahora pulsa el Paso 2: Subir mis datos", new Runnable() {
+                }, getString(R.string.msg_conn_ok), new Runnable() {
                     public void run() {
-                        tvGhEstado.setText("Estado: ✅ respaldo activo en " + Store.prefsString("gh_repo", ""));
+                        tvGhEstado.setText(getString(R.string.gh_estado_ok, Store.prefsString("gh_repo", "")));
                     }
                 });
             }
@@ -495,34 +529,34 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
                 if (!GitHub.isConfigured()) {
-                    toast("Pega el token y el repositorio");
+                    toast(getString(R.string.msg_pegar_token));
                     return;
                 }
-                toast("Subiendo datos...");
+                toast(getString(R.string.msg_subiendo));
                 syncEnHilo(new SyncTask() {
                     public String run() { return Store.pushAll(); }
-                }, "Datos subidos a GitHub");
+                }, getString(R.string.msg_subido));
             }
         });
         btnGhBajar.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
                 if (!GitHub.isConfigured()) {
-                    toast("Pega el token y el repositorio");
+                    toast(getString(R.string.msg_pegar_token));
                     return;
                 }
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Descargar datos")
-                        .setMessage("Esto REEMPLAZA los gastos y el perfil de este teléfono con los que tengas en GitHub. Solo hazlo si quieres recuperar una copia. ¿Continuar?")
-                        .setPositiveButton("Sí, descargar", new DialogInterface.OnClickListener() {
+                        .setTitle(getString(R.string.dlg_descargar_t))
+                        .setMessage(getString(R.string.msg_descargar_conf))
+                        .setPositiveButton(getString(R.string.btn_si_descargar), new DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface d, int which) {
-                                toast("Descargando datos...");
+                                toast(getString(R.string.msg_descargando));
                                 syncEnHilo(new SyncTask() {
                                     public String run() { return Store.pullAll(); }
-                                }, "Datos descargados de GitHub");
+                                }, getString(R.string.msg_descargado));
                             }
                         })
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton(getString(R.string.btn_cancelar), null)
                         .show();
             }
         });
@@ -532,9 +566,9 @@ public class MainActivity extends Activity {
             Store.setPrefsString("gh_aviso", "1");
             final ScrollView svPerfil = (ScrollView) contenedor.getChildAt(0);
             new AlertDialog.Builder(this)
-                    .setTitle("Respalda tus datos")
-                    .setMessage("Puedes sincronizar tus usuarios, perfil y gastos con un repositorio privado de GitHub, para no perderlos si cambias de celular. Configúralo en la sección Sincronización con GitHub, más abajo.")
-                    .setPositiveButton("Ir allí", new DialogInterface.OnClickListener() {
+                    .setTitle(getString(R.string.dlg_respalda_t))
+                    .setMessage(getString(R.string.msg_respalda))
+                    .setPositiveButton(getString(R.string.btn_ir_alli), new DialogInterface.OnClickListener() {
                         public void onClick(android.content.DialogInterface d, int which) {
                             if (svPerfil != null) {
                                 svPerfil.post(new Runnable() {
@@ -545,7 +579,7 @@ public class MainActivity extends Activity {
                             }
                         }
                     })
-                    .setNegativeButton("Ahora no", null)
+                    .setNegativeButton(getString(R.string.btn_ahora_no), null)
                     .show();
         }
     }
@@ -591,16 +625,20 @@ public class MainActivity extends Activity {
         Store.setTipoPorDefecto(tipo);
         String moneda = (String) spinnerMoneda.getSelectedItem();
         Store.setMoneda(moneda);
-        String tema = (String) spinnerTema.getSelectedItem();
-        String temaAntes = Store.getTema();
+        String tema = Store.TEMA_CODIGOS[spinnerTema.getSelectedItemPosition()];
+        String temaAntes = Store.temaCodigo(Store.getTema());
         Store.setTema(tema);
-        toast("Perfil guardado");
+        Spinner spIdiomaAj = (Spinner) findViewById(R.id.spinnerIdiomaAjustes);
+        String idiom = IDIOMAS_COD[spIdiomaAj.getSelectedItemPosition()];
+        String idiomAntes = Store.getIdioma();
+        Store.setIdioma(idiom);
+        toast(getString(R.string.msg_perfil_guardado));
         if (GitHub.isConfigured()) {
             syncEnHilo(new SyncTask() {
                 public String run() { return Store.pushPerfil(); }
             }, null);
         }
-        if (!tema.equals(temaAntes)) {
+        if (!tema.equals(temaAntes) || !idiom.equals(idiomAntes)) {
             volverAjustes = true;
             recreate();
         }
@@ -671,16 +709,16 @@ public class MainActivity extends Activity {
         try {
             monto = Double.parseDouble(montoS);
         } catch (NumberFormatException e) {
-            toast("Ingresa un monto válido");
+            toast(getString(R.string.msg_monto_invalido));
             return;
         }
         if (monto <= 0) {
-            toast("El monto debe ser mayor que cero");
+            toast(getString(R.string.msg_monto_cero));
             return;
         }
         String nombre = etNombreDescripcion.getText().toString().trim();
         if (nombre.isEmpty()) {
-            toast("Ingresa el nombre o descripción del gasto");
+            toast(getString(R.string.msg_nombre_gasto));
             return;
         }
         String tipo = (tipoSeleccionado == null || tipoSeleccionado.isEmpty())
@@ -694,7 +732,7 @@ public class MainActivity extends Activity {
         List<Gasto> gastos = Store.loadGastos();
         gastos.add(g);
         Store.saveGastos(gastos);
-        toast("Gasto guardado");
+        toast(getString(R.string.msg_gasto_guardado));
         if (GitHub.isConfigured()) {
             syncEnHilo(new SyncTask() {
                 public String run() { return Store.pushGastos(); }
@@ -809,15 +847,15 @@ public class MainActivity extends Activity {
                 chip.setOnLongClickListener(new View.OnLongClickListener() {
                     public boolean onLongClick(View v) {
                         new AlertDialog.Builder(MainActivity.this)
-                                .setTitle("Eliminar tipo")
-                                .setMessage("¿Eliminar el tipo " + t + "?")
-                                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                                .setTitle(getString(R.string.dlg_eliminar_tipo))
+                                .setMessage(getString(R.string.msg_eliminar_tipo, t))
+                                .setPositiveButton(getString(R.string.btn_eliminar), new DialogInterface.OnClickListener() {
                                     public void onClick(android.content.DialogInterface d, int w) {
                                         Store.removeTipo(t);
                                         dibujarTipos();
                                     }
                                 })
-                                .setNegativeButton("Cancelar", null)
+                                .setNegativeButton(getString(R.string.btn_cancelar), null)
                                 .show();
                         return true;
                     }
@@ -825,7 +863,7 @@ public class MainActivity extends Activity {
             }
         }
         TextView mas = new TextView(this);
-        mas.setText("＋ Nuevo tipo");
+        mas.setText(getString(R.string.chip_nuevo));
         int pad2 = dp(14);
         mas.setPadding(pad2, dp(8), pad2, dp(8));
         mas.setTextSize(14);
@@ -842,23 +880,23 @@ public class MainActivity extends Activity {
 
     private void dialogoNuevoTipo() {
         final EditText campo = new EditText(this);
-        campo.setHint("Nombre del tipo (ej: escuela)");
+        campo.setHint(getString(R.string.hint_nuevo_tipo));
         LinearLayout env = new LinearLayout(this);
         int p = dp(16);
         env.setPadding(p, 0, p, 0);
         env.addView(campo, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this)
-                .setTitle("Nuevo tipo de gasto")
+                .setTitle(getString(R.string.dlg_nuevo_tipo))
                 .setView(env)
-                .setPositiveButton("Agregar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_agregar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         Store.addTipo(campo.getText().toString());
                         tipoSeleccionado = campo.getText().toString().trim();
                         dibujarTipos();
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
@@ -887,12 +925,12 @@ public class MainActivity extends Activity {
         tv.setPadding(pad, pad, pad, pad);
         tv.setTextSize(14);
         tv.setTextColor(getResources().getColor(R.color.texto));
-        tv.setText(GUIA_GITHUB);
+        tv.setText(getString(R.string.doc_guia));
         sv.addView(tv);
         new AlertDialog.Builder(this)
-                .setTitle("Guía de respaldo")
+                .setTitle(getString(R.string.dlg_guia))
                 .setView(sv)
-                .setPositiveButton("Entendido", null)
+                .setPositiveButton(getString(R.string.btn_entendido), null)
                 .show();
     }
 
@@ -946,7 +984,7 @@ public class MainActivity extends Activity {
             "Última actualización: diciembre de 2026.";
 
     private void mostrarTerminos() {
-        mostrarTexto("Términos de uso", TEXTO_TERMINOS);
+        mostrarTexto(getString(R.string.dlg_terminos), getString(R.string.doc_terminos));
     }
 
     private void mostrarTexto(String titulo, String cuerpo) {
@@ -961,13 +999,13 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(titulo)
                 .setView(sv)
-                .setPositiveButton("Cerrar", null)
+                .setPositiveButton(getString(R.string.btn_cerrar), null)
                 .show();
     }
 
     private void dialogoRecuperarContrasena() {
         final EditText campoCorreo = new EditText(this);
-        campoCorreo.setHint("Correo de tu cuenta");
+        campoCorreo.setHint(getString(R.string.hint_cuenta_correo));
         campoCorreo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         LinearLayout env = new LinearLayout(this);
         int p = dp(16);
@@ -975,25 +1013,25 @@ public class MainActivity extends Activity {
         env.addView(campoCorreo, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this)
-                .setTitle("Recuperar contraseña")
-                .setMessage("Te haremos la pregunta de seguridad que elegiste al registrarte.")
+                .setTitle(getString(R.string.dlg_recuperar_t))
+                .setMessage(getString(R.string.msg_recuperar_intro))
                 .setView(env)
-                .setPositiveButton("Siguiente", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_siguiente), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String correo = campoCorreo.getText().toString().trim();
                         String pregunta = Store.obtenerPregunta(correo);
                         if (pregunta == null) {
-                            toast("No existe ninguna cuenta con ese correo");
+                            toast(getString(R.string.msg_no_cuenta_correo));
                             return;
                         }
                         if (pregunta.isEmpty()) {
-                            toast("Esa cuenta no tiene pregunta de seguridad configurada");
+                            toast(getString(R.string.msg_sin_pregunta));
                             return;
                         }
                         dialogoResponderRecuperacion(correo, pregunta);
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
@@ -1004,12 +1042,12 @@ public class MainActivity extends Activity {
         tvPregunta.setPadding(0, 0, 0, dp(8));
 
         final EditText resp = new EditText(this);
-        resp.setHint("Tu respuesta");
+        resp.setHint(getString(R.string.hint_tu_respuesta));
         final EditText nueva = new EditText(this);
-        nueva.setHint("Nueva contraseña");
+        nueva.setHint(getString(R.string.hint_pass_nueva));
         nueva.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText repetir = new EditText(this);
-        repetir.setHint("Repite la nueva contraseña");
+        repetir.setHint(getString(R.string.hint_pass_repetir));
         repetir.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText[] claves = {nueva, repetir};
 
@@ -1025,7 +1063,7 @@ public class MainActivity extends Activity {
         env.addView(repetir, lp);
 
         Button ver = new Button(this);
-        ver.setText("👁 Mostrar contraseñas");
+        ver.setText(getString(R.string.btn_mostrar_pass));
         ver.setBackgroundResource(R.drawable.bg_boton_secundario);
         ver.setTextColor(getResources().getColor(R.color.texto));
         ver.setElevation(0);
@@ -1046,47 +1084,48 @@ public class MainActivity extends Activity {
         env.addView(ver, lp);
 
         new AlertDialog.Builder(this)
-                .setTitle("Nueva contraseña")
+                .setTitle(getString(R.string.dlg_nueva_pass_t))
                 .setView(env)
-                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String r = resp.getText().toString();
                         String n = nueva.getText().toString();
                         String rep = repetir.getText().toString();
                         if (r.isEmpty() || n.isEmpty() || rep.isEmpty()) {
-                            toast("Completa todos los campos");
+                            toast(getString(R.string.msg_completa_tres));
                             return;
                         }
                         if (!n.equals(rep)) {
-                            toast("Las contraseñas nuevas no coinciden");
+                            toast(getString(R.string.msg_pass_no_coinciden));
                             return;
                         }
                         String err = Store.recuperarContrasena(correo, r, n);
                         if (err != null) {
-                            toast(err);
+                            toast(msgError(err));
                             return;
                         }
-                        toast("Contraseña actualizada. Ya puedes iniciar sesión.");
+                        toast(getString(R.string.msg_pass_act_ok));
                         etCorreo.setText(correo);
                         etPassword.setText(n);
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
     private void dialogoPreguntaSeguridad() {
         final Spinner sp = new Spinner(this);
-        ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, Store.PREGUNTAS);
+        final String[] preguntasArr = getResources().getStringArray(R.array.preguntas);
+        ArrayAdapter<String> a = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, preguntasArr);
         sp.setAdapter(a);
         String actual = Store.obtenerPregunta(Store.getSession());
         if (actual != null) {
-            for (int i = 0; i < Store.PREGUNTAS.length; i++) {
-                if (Store.PREGUNTAS[i].equals(actual)) { sp.setSelection(i); break; }
+            for (int i = 0; i < preguntasArr.length; i++) {
+                if (preguntasArr[i].equals(actual)) { sp.setSelection(i); break; }
             }
         }
         final EditText resp = new EditText(this);
-        resp.setHint("Tu respuesta");
+        resp.setHint(getString(R.string.hint_tu_respuesta));
         LinearLayout env = new LinearLayout(this);
         env.setOrientation(LinearLayout.VERTICAL);
         int p = dp(16);
@@ -1094,24 +1133,24 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         TextView aviso = new TextView(this);
-        aviso.setText("Si tu cuenta aún no tiene pregunta, configúrala aquí para poder recuperar tu contraseña.");
+        aviso.setText(getString(R.string.aviso_pregunta));
         aviso.setTextColor(getResources().getColor(R.color.texto_suave));
         aviso.setPadding(0, 0, 0, dp(8));
         env.addView(aviso, lp);
         env.addView(sp, lp);
         env.addView(resp, lp);
         new AlertDialog.Builder(this)
-                .setTitle("Pregunta de seguridad")
+                .setTitle(getString(R.string.dlg_pregunta_seg))
                 .setView(env)
-                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String r = resp.getText().toString().trim();
                         if (r.isEmpty()) {
-                            toast("Escribe tu respuesta");
+                            toast(getString(R.string.msg_escribe_resp));
                             return;
                         }
                         Store.guardarPregunta((String) sp.getSelectedItem(), r);
-                        toast("Pregunta de seguridad guardada");
+                        toast(getString(R.string.msg_pregunta_guardada));
                         if (GitHub.isConfigured()) {
                             syncEnHilo(new SyncTask() {
                                 public String run() { return Store.pushUsuarios(); }
@@ -1119,7 +1158,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
@@ -1133,18 +1172,18 @@ public class MainActivity extends Activity {
         env.addView(campo, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this)
-                .setTitle("Cambiar nombre de usuario")
+                .setTitle(getString(R.string.dlg_cambiar_nombre))
                 .setView(env)
-                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String n = campo.getText().toString().trim();
                         if (n.isEmpty()) {
-                            toast("El nombre no puede estar vacío");
+                            toast(getString(R.string.msg_nombre_vacio));
                             return;
                         }
                         Store.setNombreUsuario(n);
                         ((TextView) findViewById(R.id.tvNombreCuenta)).setText(n);
-                        toast("Nombre actualizado");
+                        toast(getString(R.string.msg_nombre_act));
                         if (GitHub.isConfigured()) {
                             syncEnHilo(new SyncTask() {
                                 public String run() { return Store.pushPerfil(); }
@@ -1152,7 +1191,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
@@ -1167,17 +1206,17 @@ public class MainActivity extends Activity {
         env.addView(campo, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this)
-                .setTitle("Cambiar correo")
+                .setTitle(getString(R.string.dlg_cambiar_correo))
                 .setView(env)
-                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String err = Store.cambiarCorreo(campo.getText().toString());
                         if (err != null) {
-                            toast(err);
+                            toast(msgError(err));
                             return;
                         }
                         ((TextView) findViewById(R.id.tvCorreoCuenta)).setText(Store.getSession());
-                        toast("Correo actualizado");
+                        toast(getString(R.string.msg_correo_act));
                         if (GitHub.isConfigured()) {
                             syncEnHilo(new SyncTask() {
                                 public String run() { return Store.pushAll(); }
@@ -1185,19 +1224,19 @@ public class MainActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
     private void dialogoCambiarContrasena() {
         final EditText actual = new EditText(this);
-        actual.setHint("Contraseña actual");
+        actual.setHint(getString(R.string.hint_pass_actual));
         actual.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText nueva = new EditText(this);
-        nueva.setHint("Nueva contraseña");
+        nueva.setHint(getString(R.string.hint_pass_nueva));
         nueva.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText repetir = new EditText(this);
-        repetir.setHint("Repite la nueva contraseña");
+        repetir.setHint(getString(R.string.hint_pass_repetir));
         repetir.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final EditText[] campos = {actual, nueva, repetir};
 
@@ -1212,7 +1251,7 @@ public class MainActivity extends Activity {
         env.addView(repetir, lp);
 
         Button ver = new Button(this);
-        ver.setText("👁 Mostrar contraseñas");
+        ver.setText(getString(R.string.btn_mostrar_pass));
         ver.setBackgroundResource(R.drawable.bg_boton_secundario);
         ver.setTextColor(getResources().getColor(R.color.texto));
         ver.setElevation(0);
@@ -1233,27 +1272,27 @@ public class MainActivity extends Activity {
         env.addView(ver, lp);
 
         new AlertDialog.Builder(this)
-                .setTitle("Cambiar contraseña")
+                .setTitle(getString(R.string.dlg_cambiar_pass))
                 .setView(env)
-                .setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+                .setPositiveButton(getString(R.string.btn_guardar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         String a = actual.getText().toString();
                         String n = nueva.getText().toString();
                         String r = repetir.getText().toString();
                         if (a.isEmpty() || n.isEmpty() || r.isEmpty()) {
-                            toast("Completa los tres campos");
+                            toast(getString(R.string.msg_completa_tres));
                             return;
                         }
                         if (!n.equals(r)) {
-                            toast("Las contraseñas nuevas no coinciden");
+                            toast(getString(R.string.msg_pass_no_coinciden));
                             return;
                         }
                         if (!Store.checkPassword(Store.findUser(Store.getSession()), a)) {
-                            toast("La contraseña actual es incorrecta");
+                            toast(getString(R.string.msg_pass_actual_mala));
                             return;
                         }
                         Store.cambiarContrasena(n);
-                        toast("Contraseña actualizada");
+                        toast(getString(R.string.msg_pass_act));
                         if (GitHub.isConfigured()) {
                             syncEnHilo(new SyncTask() {
                                 public String run() { return Store.pushUsuarios(); }
@@ -1261,7 +1300,7 @@ public class MainActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
@@ -1269,7 +1308,7 @@ public class MainActivity extends Activity {
     private void exportarCsv() {
         List<Gasto> gastos = Store.loadGastos();
         if (gastos.isEmpty()) {
-            toast("No hay gastos para exportar");
+            toast(getString(R.string.msg_no_gastos_csv));
             return;
         }
         List<Gasto> orden = new ArrayList<Gasto>(gastos);
@@ -1281,7 +1320,7 @@ public class MainActivity extends Activity {
         });
         StringBuilder sb = new StringBuilder();
         sb.append('\uFEFF'); // BOM para que Excel reconozca acentos
-        sb.append("Fecha;Hora;Nombre;Tipo;Monto;Moneda\n");
+        sb.append(getString(R.string.csv_header)).append('\n');
         String moneda = Store.getMoneda();
         for (Gasto g : orden) {
             sb.append(campoCsv(fmtFecha(g.fecha))).append(';');
@@ -1334,7 +1373,7 @@ public class MainActivity extends Activity {
                 ContentResolver cr = getContentResolver();
                 Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri == null) {
-                    toast("No se pudo crear el archivo en Descargas");
+                    toast(getString(R.string.msg_no_crear_archivo));
                     return;
                 }
                 OutputStream os = cr.openOutputStream(uri);
@@ -1348,7 +1387,7 @@ public class MainActivity extends Activity {
                 OutputStream os = new FileOutputStream(f);
                 os.write(csv.getBytes("UTF-8"));
                 os.close();
-                toast("✅ Archivo guardado en Descargas: " + nombre);
+                toast(getString(R.string.msg_archivo_guardado, nombre));
                 MediaScannerConnection.scanFile(this, new String[]{f.getAbsolutePath()},
                         new String[]{"text/csv"}, new MediaScannerConnection.OnScanCompletedListener() {
                             public void onScanCompleted(String path, final Uri uri) {
@@ -1364,12 +1403,12 @@ public class MainActivity extends Activity {
                         });
             }
         } catch (Exception e) {
-            toast("No se pudo guardar: " + e.getMessage());
+            toast(getString(R.string.msg_no_guardar, e.getMessage()));
         }
     }
 
     private void postGuardar(Uri uri, String nombre) {
-        toast("✅ Archivo guardado en Descargas: " + nombre);
+        toast(getString(R.string.msg_archivo_guardado, nombre));
         mostrarAvisoExportacion(uri, nombre);
         publicarNotificacion(uri, nombre);
     }
@@ -1377,20 +1416,20 @@ public class MainActivity extends Activity {
     // ---- Limpiar historial ----
     private void dialogoLimpiarHistorial() {
         new AlertDialog.Builder(this)
-                .setTitle("Limpiar historial")
-                .setMessage("Se borrarán TODOS tus gastos de la app. Esta acción no se puede deshacer.\n\nSi quieres conservarlos, primero exporta la hoja de cálculo.")
-                .setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() {
+                .setTitle(getString(R.string.dlg_limpiar_t))
+                .setMessage(getString(R.string.msg_limpiar_conf))
+                .setPositiveButton(getString(R.string.btn_borrar_todo), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         limpiarHistorial();
                     }
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
                 .show();
     }
 
     private void limpiarHistorial() {
         Store.limpiarGastos();
-        toast("Historial borrado");
+        toast(getString(R.string.msg_historial_borrado));
         if (GitHub.isConfigured()) {
             syncEnHilo(new SyncTask() {
                 public String run() { return Store.pushGastos(); }
@@ -1401,24 +1440,22 @@ public class MainActivity extends Activity {
 
     private void preguntarBorrarOtras() {
         new AlertDialog.Builder(this)
-                .setTitle("¿Mantener o borrar?")
-                .setMessage("Ya tienes tu copia en la hoja de cálculo. ¿Qué hacemos con los gastos guardados en la app?\n\n• Borrar historial: los elimina de la app (tu archivo CSV queda intacto).\n• Mantener: los gastos siguen en la app.")
-                .setPositiveButton("Borrar historial", new DialogInterface.OnClickListener() {
+                .setTitle(getString(R.string.dlg_mantener_t))
+                .setMessage(getString(R.string.msg_mantener))
+                .setPositiveButton(getString(R.string.btn_borrar_hist), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         limpiarHistorial();
                     }
                 })
-                .setNegativeButton("Mantener", null)
+                .setNegativeButton(getString(R.string.btn_mantener), null)
                 .show();
     }
 
     private void mostrarAvisoExportacion(final Uri uri, String nombre) {
         new AlertDialog.Builder(this)
-                .setTitle("✅ Hoja de cálculo guardada")
-                .setMessage("Archivo: " + nombre
-                        + "\nCarpeta: Descargas (Download) del teléfono."
-                        + "\n\nÁbrelo desde tu gestor de archivos con Excel o Google Sheets, o usa los botones de abajo.")
-                .setPositiveButton("Abrir ahora", new DialogInterface.OnClickListener() {
+                .setTitle(getString(R.string.dlg_export_t))
+                .setMessage(getString(R.string.msg_export, nombre))
+                .setPositiveButton(getString(R.string.btn_abrir), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         try {
                             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -1426,12 +1463,12 @@ public class MainActivity extends Activity {
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             startActivity(i);
                         } catch (Exception e) {
-                            toast("No hay app para abrir CSV. Encuéntralo en Descargas.");
+                            toast(getString(R.string.msg_no_app_csv));
                         }
                         preguntarBorrarOtras();
                     }
                 })
-                .setNeutralButton("Compartir", new DialogInterface.OnClickListener() {
+                .setNeutralButton(getString(R.string.btn_compartir), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         try {
                             Intent i = new Intent(Intent.ACTION_SEND);
@@ -1440,12 +1477,12 @@ public class MainActivity extends Activity {
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             startActivity(Intent.createChooser(i, "Compartir hoja de cálculo"));
                         } catch (Exception e) {
-                            toast("No se pudo compartir");
+                            toast(getString(R.string.msg_no_compartir));
                         }
                         preguntarBorrarOtras();
                     }
                 })
-                .setNegativeButton("Cerrar", new DialogInterface.OnClickListener() {
+                .setNegativeButton(getString(R.string.btn_cerrar), new DialogInterface.OnClickListener() {
                     public void onClick(android.content.DialogInterface d, int w) {
                         preguntarBorrarOtras();
                     }
@@ -1475,8 +1512,8 @@ public class MainActivity extends Activity {
                 b = new Notification.Builder(this);
             }
             Notification n = b.setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentTitle("Hoja de cálculo lista")
-                    .setContentText(nombre + " está en Descargas. Toca para abrir.")
+                    .setContentTitle(getString(R.string.notif_titulo))
+                    .setContentText(getString(R.string.notif_texto, nombre))
                     .setContentIntent(pi)
                     .setAutoCancel(true)
                     .build();
@@ -1494,12 +1531,26 @@ public class MainActivity extends Activity {
             if (concedido && csvPendiente != null) {
                 guardarEnDescargas(csvPendiente);
             } else if (!concedido) {
-                toast("Sin permiso de almacenamiento no se puede guardar el archivo");
+                toast(getString(R.string.msg_sin_permiso_alm));
             }
         } else if (requestCode == 1002 && csvPendiente != null) {
             guardarEnDescargas(csvPendiente);
         }
         csvPendiente = null;
+    }
+
+    // Traduce códigos de error de Store a texto según el idioma
+    private String msgError(String cod) {
+        if (cod == null) return null;
+        if ("vacio".equals(cod)) return getString(R.string.msg_correo_vacio);
+        if ("invalido".equals(cod)) return getString(R.string.msg_correo_invalido);
+        if ("en_uso".equals(cod)) return getString(R.string.msg_correo_en_uso);
+        if ("no_cuenta".equals(cod)) return getString(R.string.msg_no_cuenta);
+        if ("sin_pregunta".equals(cod)) return getString(R.string.msg_sin_pregunta);
+        if ("respuesta_mala".equals(cod)) return getString(R.string.msg_respuesta_mala);
+        if ("pass_vacia".equals(cod)) return getString(R.string.msg_pass_vacia);
+        if ("sin_config".equals(cod)) return getString(R.string.msg_pegar_token);
+        return cod;
     }
 
     private void alternarContrasena(EditText campo) {

@@ -14,7 +14,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Crear tu cuenta"
+            android:text="@string/reg_titulo"
             android:textColor="@color/texto"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -22,17 +22,29 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tus datos se guardan solo en tu teléfono"
+            android:text="@string/reg_subtitulo"
             android:textColor="@color/texto_suave"
             android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/lbl_idioma"
+            android:textColor="@color/texto_suave"
+            android:textSize="12sp" />
+        <Spinner
+            android:id="@+id/spinnerIdioma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <EditText
             android:id="@+id/etNombreRegistro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_input"
-            android:hint="Nombre de usuario"
+            android:hint="@string/hint_nombre_usuario"
             android:inputType="text"
             android:padding="14dp"
             android:textColor="@color/texto"
@@ -44,7 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
-            android:hint="Correo"
+            android:hint="@string/hint_correo"
             android:inputType="textEmailAddress"
             android:padding="14dp"
             android:textColor="@color/texto"
@@ -62,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_input"
-                android:hint="Contraseña"
+                android:hint="@string/hint_contrasena"
                 android:inputType="textPassword"
                 android:padding="14dp"
                 android:textColor="@color/texto"
@@ -87,7 +99,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Moneda"
+            android:text="@string/lbl_moneda"
             android:textColor="@color/texto_suave"
             android:textSize="12sp" />
         <Spinner
@@ -99,7 +111,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Pregunta de seguridad (para recuperar tu contraseña)"
+            android:text="@string/lbl_pregunta_seguridad"
             android:textColor="@color/texto_suave"
             android:textSize="12sp" />
         <Spinner
@@ -112,7 +124,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_input"
-            android:hint="Tu respuesta"
+            android:hint="@string/hint_tu_respuesta"
             android:inputType="text"
             android:padding="12dp"
             android:textColor="@color/texto"
@@ -123,7 +135,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="Acepto los Términos de uso"
+            android:text="@string/cb_acepto_terminos"
             android:textColor="@color/texto" />
 
         <Button
@@ -132,7 +144,7 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_boton_secundario"
             android:elevation="0dp"
-            android:text="Leer términos de uso"
+            android:text="@string/btn_leer_terminos"
             android:textColor="@color/texto" />
 
         <Button
@@ -142,7 +154,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_boton_primario"
             android:elevation="0dp"
-            android:text="Crear cuenta"
+            android:text="@string/btn_crear_cuenta"
             android:textColor="#FFFFFF"
             android:textSize="16sp" />
     </LinearLayout>

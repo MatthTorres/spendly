@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ajustes"
+            android:text="@string/aj_titulo"
             android:textColor="@color/texto"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tu perfil"
+                android:text="@string/aj_tu_perfil"
                 android:textColor="@color/primario"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -39,7 +39,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Tipo de gasto por defecto"
+                android:text="@string/lbl_idioma"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+            <Spinner
+                android:id="@+id/spinnerIdiomaAjustes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/aj_tipo_defecto"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <Spinner
@@ -51,7 +63,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Moneda"
+                android:text="@string/lbl_moneda"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <Spinner
@@ -63,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Tema"
+                android:text="@string/aj_tema"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <Spinner
@@ -78,7 +90,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_boton_primario"
                 android:elevation="0dp"
-                android:text="Guardar cambios"
+                android:text="@string/btn_guardar_cambios"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
 
@@ -94,7 +106,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Respaldo en GitHub (opcional)"
+                android:text="@string/gh_titulo"
                 android:textColor="@color/primario"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -102,7 +114,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Si tu celular se pierde, tus datos quedan guardados en una cuenta privada de GitHub."
+                android:text="@string/gh_desc"
                 android:textColor="@color/texto_suave"
                 android:textSize="13sp" />
 
@@ -111,7 +123,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Estado: sin respaldo todavía"
+                android:text="@string/gh_estado_sin"
                 android:textColor="@color/acento"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -123,14 +135,14 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="📖 Guía paso a paso para activarlo"
+                android:text="@string/gh_guia"
                 android:textColor="@color/primario" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Token de GitHub"
+                android:text="@string/lbl_token"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <EditText
@@ -138,7 +150,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
-                android:hint="Pega tu token (empieza con ghp_)"
+                android:hint="@string/hint_token"
                 android:inputType="textPassword"
                 android:padding="12dp"
                 android:textColor="@color/texto"
@@ -148,7 +160,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Repositorio"
+                android:text="@string/lbl_repositorio"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <EditText
@@ -156,7 +168,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
-                android:hint="Ejemplo: tu-usuario/mis-finanzas"
+                android:hint="@string/hint_repo"
                 android:inputType="text"
                 android:padding="12dp"
                 android:textColor="@color/texto"
@@ -166,7 +178,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Rama (avanzado)"
+                android:text="@string/lbl_rama"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <EditText
@@ -174,7 +186,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
-                android:hint="Déjalo vacío si no sabes qué es"
+                android:hint="@string/hint_rama"
                 android:inputType="text"
                 android:padding="12dp"
                 android:textColor="@color/texto"
@@ -187,7 +199,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_boton_primario"
                 android:elevation="0dp"
-                android:text="Paso 1: Probar y guardar"
+                android:text="@string/gh_paso1"
                 android:textColor="#FFFFFF" />
 
             <Button
@@ -197,7 +209,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Paso 2: Subir mis datos"
+                android:text="@string/gh_paso2"
                 android:textColor="@color/texto" />
 
             <Button
@@ -207,7 +219,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Paso 3: Descargar mis datos"
+                android:text="@string/gh_paso3"
                 android:textColor="@color/texto" />
         </LinearLayout>
 
@@ -216,7 +228,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="16dp">
@@ -224,7 +235,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cuenta"
+                android:text="@string/aj_cuenta"
                 android:textColor="@color/primario"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -233,7 +244,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Correo asociado"
+                android:text="@string/lbl_correo_asociado"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <TextView
@@ -250,14 +261,14 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Cambiar correo"
+                android:text="@string/btn_cambiar_correo"
                 android:textColor="@color/texto" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Nombre de usuario"
+                android:text="@string/lbl_nombre_usuario"
                 android:textColor="@color/texto_suave"
                 android:textSize="12sp" />
             <TextView
@@ -274,7 +285,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Cambiar nombre"
+                android:text="@string/btn_cambiar_nombre"
                 android:textColor="@color/texto" />
 
             <Button
@@ -284,7 +295,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="🔑 Cambiar contraseña"
+                android:text="@string/btn_cambiar_pass"
                 android:textColor="@color/texto" />
 
             <Button
@@ -294,19 +305,18 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="🛡 Pregunta de seguridad"
+                android:text="@string/btn_pregunta_seg"
                 android:textColor="@color/texto" />
 
             <Button
                 android:id="@+id/btnCerrarSesion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_boton_peligro"
                 android:elevation="0dp"
-                android:text="Cerrar sesión"
+                android:text="@string/btn_cerrar_sesion"
                 android:textColor="@color/peligro" />
-
         </LinearLayout>
 
         <!-- Tarjeta: información legal -->
@@ -322,7 +332,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Información"
+                android:text="@string/info_titulo"
                 android:textColor="@color/primario"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -334,7 +344,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="📜 Términos de uso"
+                android:text="@string/btn_terminos_perfil"
                 android:textColor="@color/texto" />
 
             <Button
@@ -344,7 +354,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="🔒 Política de privacidad"
+                android:text="@string/btn_privacidad"
                 android:textColor="@color/texto" />
 
             <Button
@@ -354,7 +364,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="ℹ️ Sobre nosotros"
+                android:text="@string/btn_sobre"
                 android:textColor="@color/texto" />
         </LinearLayout>
     </LinearLayout>

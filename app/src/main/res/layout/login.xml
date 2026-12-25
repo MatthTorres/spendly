@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="6dp"
-            android:text="Tus gastos diarios, sin hojas de cálculo"
+            android:text="@string/login_subtitulo"
             android:textColor="@color/texto_suave"
             android:textSize="15sp" />
 
@@ -43,7 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
-                android:hint="Correo"
+                android:hint="@string/hint_correo"
                 android:inputType="textEmailAddress"
                 android:padding="14dp"
                 android:textColor="@color/texto"
@@ -61,7 +61,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/bg_input"
-                    android:hint="Contraseña"
+                    android:hint="@string/hint_contrasena"
                     android:inputType="textPassword"
                     android:padding="14dp"
                     android:textColor="@color/texto"
@@ -89,7 +89,7 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_boton_primario"
                 android:elevation="0dp"
-                android:text="Iniciar sesión"
+                android:text="@string/btn_iniciar_sesion"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp" />
 
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:background="@android:color/transparent"
-                android:text="¿Olvidaste tu contraseña?"
+                android:text="@string/btn_olvide_pass"
                 android:textColor="@color/acento"
                 android:textSize="14sp" />
 
@@ -110,7 +110,7 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_boton_secundario"
                 android:elevation="0dp"
-                android:text="Crear cuenta nueva"
+                android:text="@string/btn_crear_cuenta_nueva"
                 android:textColor="@color/texto"
                 android:textSize="16sp" />
 
@@ -120,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@android:color/transparent"
-                android:text="Términos de uso"
+                android:text="@string/btn_terminos"
                 android:textColor="@color/texto_suave"
                 android:textSize="14sp" />
         </LinearLayout>

@@ -3,7 +3,7 @@
 **App Android para anotar tus gastos diarios desde el celular.** Olvídate de la hoja de cálculo: registra en segundos cuánto gastaste, en qué y cuándo, con tu propio perfil y tus propios datos.
 
 ![API 24+](https://img.shields.io/badge/API-24%2B-brightgreen.svg)
-![Versión](https://img.shields.io/badge/version-2.2.1-blue.svg)
+![Versión](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)
 
 ## ✨ Características

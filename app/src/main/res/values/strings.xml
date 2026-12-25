@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Login ===== -->
+    <string name="login_subtitulo">Tus gastos diarios, sin hojas de cálculo</string>
+    <string name="hint_correo">Correo</string>
+    <string name="hint_contrasena">Contraseña</string>
+    <string name="btn_iniciar_sesion">Iniciar sesión</string>
+    <string name="btn_crear_cuenta_nueva">Crear cuenta nueva</string>
+    <string name="btn_terminos">Términos de uso</string>
+    <string name="btn_olvide_pass">¿Olvidaste tu contraseña?</string>
+
+    <!-- ===== Registro ===== -->
+    <string name="reg_titulo">Crear tu cuenta</string>
+    <string name="reg_subtitulo">Tus datos se guardan solo en tu teléfono</string>
+    <string name="hint_nombre_usuario">Nombre de usuario</string>
+    <string name="lbl_idioma">Idioma</string>
+    <string name="lbl_moneda">Moneda</string>
+    <string name="lbl_pregunta_seguridad">Pregunta de seguridad (para recuperar tu contraseña)</string>
+    <string name="hint_tu_respuesta">Tu respuesta</string>
+    <string name="cb_acepto_terminos">Acepto los Términos de uso</string>
+    <string name="btn_leer_terminos">Leer términos de uso</string>
+    <string name="btn_crear_cuenta">Crear cuenta</string>
+
+    <!-- ===== Menú inferior ===== -->
+    <string name="tab_inicio">Inicio</string>
+    <string name="tab_anadir">Añadir</string>
+    <string name="tab_gastos">Gastos</string>
+    <string name="tab_ajustes">Ajustes</string>
+
+    <!-- ===== Inicio ===== -->
+    <string name="home_saludo">Hola, %1$s 👋</string>
+    <string name="home_subtitulo">Aquí tienes el resumen de tus gastos</string>
+    <string name="home_total_registrado">Total registrado</string>
+    <string name="home_resp">Respaldo</string>
+    <string name="home_resp_ok">✅ respaldo activo en %1$s</string>
+    <string name="home_resp_no">⚪ sin respaldo todavía</string>
+    <string name="home_acciones">Acciones rápidas</string>
+    <string name="home_btn_anadir">➕ Añadir gasto nuevo</string>
+    <string name="home_btn_ver">📋 Ver mis gastos y total</string>
+    <string name="home_btn_ajustes">⚙️ Ajustes y respaldo</string>
+    <string name="home_count_one">1 gasto registrado</string>
+    <string name="home_count_many">%1$d gastos registrados</string>
+
+    <!-- ===== Lista ===== -->
+    <string name="li_titulo">Mis gastos</string>
+    <string name="li_total">Total acumulado</string>
+    <string name="btn_descargar">📥 Descargar hoja de cálculo</string>
+    <string name="btn_anadir_gasto">➕ Añadir gasto</string>
+    <string name="btn_limpiar">🗑 Limpiar</string>
+
+    <!-- ===== Añadir gasto ===== -->
+    <string name="ag_titulo">Añadir gasto</string>
+    <string name="ag_subtitulo">Completa los datos y guarda</string>
+    <string name="ag_cuanto">¿Cuánto?</string>
+    <string name="hint_monto">Monto</string>
+    <string name="ag_fecha_hora">Fecha y hora (automáticas)</string>
+    <string name="btn_cambiar_fecha">📅 Cambiar fecha</string>
+    <string name="btn_cambiar_hora">🕐 Cambiar hora</string>
+    <string name="ag_nombre">Nombre o descripción</string>
+    <string name="hint_descripcion">Ej: Mercado del barrio</string>
+    <string name="ag_tipo">Tipo</string>
+    <string name="btn_guardar_gasto">✅ Guardar gasto</string>
+    <string name="chip_nuevo">＋ Nuevo tipo</string>
+    <string name="hint_nuevo_tipo">Nombre del tipo (ej: escuela)</string>
+
+    <!-- ===== Ajustes ===== -->
+    <string name="aj_titulo">Ajustes</string>
+    <string name="aj_tu_perfil">Tu perfil</string>
+    <string name="aj_tema">Tema</string>
+    <string name="aj_tipo_defecto">Tipo de gasto por defecto</string>
+    <string name="btn_guardar_cambios">Guardar cambios</string>
+
+    <!-- ===== GitHub ===== -->
+    <string name="gh_titulo">Respaldo en GitHub (opcional)</string>
+    <string name="gh_desc">Si tu celular se pierde, tus datos quedan guardados en una cuenta privada de GitHub.</string>
+    <string name="gh_estado_sin">Estado: sin respaldo todavía</string>
+    <string name="gh_estado_ok">Estado: ✅ respaldo activo en %1$s</string>
+    <string name="gh_guia">📖 Guía paso a paso para activarlo</string>
+    <string name="lbl_token">Token de GitHub</string>
+    <string name="hint_token">Pega tu token (empieza con ghp_)</string>
+    <string name="lbl_repositorio">Repositorio</string>
+    <string name="hint_repo">Ejemplo: tu-usuario/mis-finanzas</string>
+    <string name="lbl_rama">Rama (avanzado)</string>
+    <string name="hint_rama">Déjalo vacío si no sabes qué es</string>
+    <string name="gh_paso1">Paso 1: Probar y guardar</string>
+    <string name="gh_paso2">Paso 2: Subir mis datos</string>
+    <string name="gh_paso3">Paso 3: Descargar mis datos</string>
+
+    <!-- ===== Cuenta ===== -->
+    <string name="aj_cuenta">Cuenta</string>
+    <string name="lbl_correo_asociado">Correo asociado</string>
+    <string name="btn_cambiar_correo">Cambiar correo</string>
+    <string name="lbl_nombre_usuario">Nombre de usuario</string>
+    <string name="btn_cambiar_nombre">Cambiar nombre</string>
+    <string name="btn_cambiar_pass">🔑 Cambiar contraseña</string>
+    <string name="btn_pregunta_seg">🛡 Pregunta de seguridad</string>
+    <string name="btn_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- ===== Información ===== -->
+    <string name="info_titulo">Información</string>
+    <string name="btn_terminos_perfil">📜 Términos de uso</string>
+    <string name="btn_privacidad">🔒 Política de privacidad</string>
+    <string name="btn_sobre">ℹ️ Sobre nosotros</string>
+
+    <!-- ===== Mensajes ===== -->
+    <string name="msg_completa_login">Completa correo y contraseña</string>
+    <string name="msg_validando">Validando...</string>
+    <string name="msg_login_error">Correo o contraseña incorrectos</string>
+    <string name="msg_sesion">Sesión iniciada</string>
+    <string name="msg_completa_registro">Completa nombre, correo y contraseña</string>
+    <string name="msg_acepto">Debes aceptar los Términos de uso</string>
+    <string name="msg_responde_pregunta">Responde la pregunta de seguridad (te servirá para recuperar tu contraseña)</string>
+    <string name="msg_correo_registrado">El correo ya está registrado</string>
+    <string name="msg_cuenta_creada">Cuenta creada</string>
+    <string name="msg_cuenta_sync">Cuenta sincronizada con GitHub</string>
+    <string name="msg_perfil_guardado">Perfil guardado</string>
+    <string name="msg_monto_invalido">Ingresa un monto válido</string>
+    <string name="msg_monto_cero">El monto debe ser mayor que cero</string>
+    <string name="msg_nombre_gasto">Ingresa el nombre o descripción del gasto</string>
+    <string name="msg_gasto_guardado">Gasto guardado</string>
+    <string name="msg_no_gastos_csv">No hay gastos para exportar</string>
+    <string name="msg_sin_permiso_alm">Sin permiso de almacenamiento no se puede guardar el archivo</string>
+    <string name="msg_archivo_guardado">✅ Archivo guardado en Descargas: %1$s</string>
+    <string name="msg_no_crear_archivo">No se pudo crear el archivo en Descargas</string>
+    <string name="msg_no_guardar">No se pudo guardar: %1$s</string>
+    <string name="msg_no_app_csv">No hay app para abrir CSV. Encuéntralo en Descargas.</string>
+    <string name="msg_no_compartir">No se pudo compartir</string>
+    <string name="msg_historial_borrado">Historial borrado</string>
+    <string name="csv_header">Fecha;Hora;Nombre;Tipo;Monto;Moneda</string>
+
+    <!-- ===== Tipos ===== -->
+    <string name="dlg_eliminar_tipo">Eliminar tipo</string>
+    <string name="msg_eliminar_tipo">¿Eliminar el tipo %1$s?</string>
+    <string name="btn_eliminar">Eliminar</string>
+    <string name="btn_cancelar">Cancelar</string>
+    <string name="dlg_nuevo_tipo">Nuevo tipo de gasto</string>
+    <string name="btn_agregar">Agregar</string>
+
+    <!-- ===== Cuenta ===== -->
+    <string name="dlg_cambiar_nombre">Cambiar nombre de usuario</string>
+    <string name="msg_nombre_vacio">El nombre no puede estar vacío</string>
+    <string name="msg_nombre_act">Nombre actualizado</string>
+    <string name="dlg_cambiar_correo">Cambiar correo</string>
+    <string name="msg_correo_vacio">El correo no puede estar vacío</string>
+    <string name="msg_correo_invalido">Escribe un correo válido</string>
+    <string name="msg_correo_en_uso">Ese correo ya está en uso</string>
+    <string name="msg_no_cuenta">No se encontró la cuenta</string>
+    <string name="msg_correo_act">Correo actualizado</string>
+    <string name="dlg_cambiar_pass">Cambiar contraseña</string>
+    <string name="hint_pass_actual">Contraseña actual</string>
+    <string name="hint_pass_nueva">Nueva contraseña</string>
+    <string name="hint_pass_repetir">Repite la nueva contraseña</string>
+    <string name="btn_mostrar_pass">👁 Mostrar contraseñas</string>
+    <string name="msg_completa_tres">Completa los tres campos</string>
+    <string name="msg_pass_no_coinciden">Las contraseñas nuevas no coinciden</string>
+    <string name="msg_pass_actual_mala">La contraseña actual es incorrecta</string>
+    <string name="msg_pass_act">Contraseña actualizada</string>
+    <string name="dlg_pregunta_seg">Pregunta de seguridad</string>
+    <string name="aviso_pregunta">Si tu cuenta aún no tiene pregunta, configúrala aquí para poder recuperar tu contraseña.</string>
+    <string name="msg_escribe_resp">Escribe tu respuesta</string>
+    <string name="msg_pregunta_guardada">Pregunta de seguridad guardada</string>
+    <string name="msg_respuesta_mala">La respuesta es incorrecta</string>
+    <string name="msg_pass_vacia">Escribe una contraseña nueva</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="hint_cuenta_correo">Correo de tu cuenta</string>
+    <string name="notif_titulo">Hoja de cálculo lista</string>
+    <string name="notif_texto">%1$s está en Descargas. Toca para abrir.</string>
+
+    <!-- ===== Recuperación ===== -->
+    <string name="dlg_recuperar_t">Recuperar contraseña</string>
+    <string name="msg_recuperar_intro">Te haremos la pregunta de seguridad que elegiste al registrarte.</string>
+    <string name="btn_siguiente">Siguiente</string>
+    <string name="msg_no_cuenta_correo">No existe ninguna cuenta con ese correo</string>
+    <string name="msg_sin_pregunta">Esa cuenta no tiene pregunta de seguridad configurada</string>
+    <string name="dlg_nueva_pass_t">Nueva contraseña</string>
+    <string name="msg_pass_act_ok">Contraseña actualizada. Ya puedes iniciar sesión.</string>
+
+    <!-- ===== Documentos ===== -->
+    <string name="dlg_terminos">Términos de uso</string>
+    <string name="dlg_guia">Guía de respaldo</string>
+    <string name="btn_entendido">Entendido</string>
+    <string name="btn_cerrar">Cerrar</string>
+    <string name="dlg_politica">Política de privacidad</string>
+    <string name="dlg_sobre">Sobre nosotros</string>
+
+    <!-- ===== Respaldo / GitHub ===== -->
+    <string name="dlg_respalda_t">Respalda tus datos</string>
+    <string name="msg_respalda">Puedes sincronizar tus usuarios, perfil y gastos con un repositorio privado de GitHub, para no perderlos si cambias de celular. Configúralo en la sección Sincronización con GitHub, más abajo.</string>
+    <string name="btn_ir_alli">Ir allí</string>
+    <string name="btn_ahora_no">Ahora no</string>
+    <string name="msg_pegar_token">Pega el token y el repositorio</string>
+    <string name="msg_probando">Probando conexión...</string>
+    <string name="msg_conn_ok">Conexión correcta. Ahora pulsa el Paso 2: Subir mis datos</string>
+    <string name="msg_subiendo">Subiendo datos...</string>
+    <string name="msg_subido">Datos subidos a GitHub</string>
+    <string name="msg_descargando">Descargando datos...</string>
+    <string name="msg_descargado">Datos descargados de GitHub</string>
+    <string name="dlg_descargar_t">Descargar datos</string>
+    <string name="msg_descargar_conf">Esto REEMPLAZA los gastos y el perfil de este teléfono con los que tengas en GitHub. Solo hazlo si quieres recuperar una copia. ¿Continuar?</string>
+    <string name="btn_si_descargar">Sí, descargar</string>
+    <string name="msg_cerrar_sesion">¿Quieres salir de tu cuenta? Tus datos quedan guardados en el teléfono.</string>
+
+    <!-- ===== Exportación ===== -->
+    <string name="dlg_export_t">✅ Hoja de cálculo guardada</string>
+    <string name="msg_export">Archivo: %1$s\nCarpeta: Descargas (Download) del teléfono.\n\nÁbrelo desde tu gestor de archivos con Excel o Google Sheets, o usa los botones de abajo.</string>
+    <string name="btn_abrir">Abrir ahora</string>
+    <string name="btn_compartir">Compartir</string>
+
+    <!-- ===== Limpiar ===== -->
+    <string name="dlg_limpiar_t">Limpiar historial</string>
+    <string name="msg_limpiar_conf">Se borrarán TODOS tus gastos de la app. Esta acción no se puede deshacer.\n\nSi quieres conservarlos, primero exporta la hoja de cálculo.</string>
+    <string name="btn_borrar_todo">Borrar todo</string>
+    <string name="dlg_mantener_t">¿Mantener o borrar?</string>
+    <string name="msg_mantener">Ya tienes tu copia en la hoja de cálculo. ¿Qué hacemos con los gastos guardados en la app?\n\n• Borrar historial: los elimina de la app (tu archivo CSV queda intacto).\n• Mantener: los gastos siguen en la app.</string>
+    <string name="btn_borrar_hist">Borrar historial</string>
+    <string name="btn_mantener">Mantener</string>
+
+    <!-- ===== Arrays ===== -->
+    <string-array name="preguntas">
+        <item>¿Nombre de tu primera mascota?</item>
+        <item>¿Nombre de tu ciudad de nacimiento?</item>
+        <item>¿Nombre de tu escuela favorita?</item>
+        <item>¿Nombre de tu mejor amigo de la infancia?</item>
+        <item>¿Cómo se llama tu madre?</item>
+    </string-array>
+
+    <string-array name="temas">
+        <item>Claro</item>
+        <item>Oscuro</item>
+        <item>Automático</item>
+    </string-array>
+
+    <string-array name="idiomas">
+        <item>Español</item>
+        <item>English</item>
+        <item>Português</item>
+    </string-array>
+
+    <!-- ===== Documentos ===== -->
+    <string name="doc_terminos">TÉRMINOS DE USO — Spendly\n\n1. Uso de la app\nSpendly es una herramienta personal y gratuita para anotar tus gastos diarios. No tiene publicidad, no vende datos y no realiza cobros.\n\n2. Tus datos\nTus gastos, perfil y usuarios se guardan localmente en tu teléfono. Si activas la sincronización con GitHub, además se copian a tu propio repositorio privado. Ningún dato se envía a servidores del desarrollador.\n\n3. Cuentas y contraseñas\nEres responsable de mantener tus credenciales. Las contraseñas se almacenan con hash SHA-256, nunca en texto plano. No existe recuperación de contraseña: si la olvidas, deberás crear una cuenta nueva.\n\n4. Sincronización con GitHub (opcional)\nRequiere un token personal y un repositorio privado tuyos. El uso de GitHub está sujeto a sus propios términos y condiciones. Si hay cambios en el mismo dato desde dos lugares, prevalece el último guardado.\n\n5. Responsabilidad\nLos montos y registros son introducidos por ti. La app no ofrece asesoría financiera, presupuestos ni recomendaciones de inversión.\n\n6. Cambios en estos términos\nPueden actualizarse en futuras versiones de la app. El uso continuo implica la aceptación de la versión vigente.\n\n7. Licencia\nCódigo abierto bajo licencia MIT: github.com/MatthTorres/spendly\n\nÚltima actualización: diciembre de 2026.</string>
+
+    <string name="doc_privacidad">POLÍTICA DE PRIVACIDAD — Spendly\n\n1. Qué datos guardamos\nSolo los que tú introduces: nombre de usuario, correo, contraseña (guardada como hash SHA-256, nunca en texto plano), pregunta y respuesta de seguridad (también hasheadas) y tus gastos con sus montos, fechas, tipos, moneda y tema.\n\n2. Dónde se guardan\nEn el almacenamiento privado de tu teléfono. La app no tiene servidores propios. Si activas la sincronización opcional, los datos se copian a TU repositorio privado de GitHub; el token que introduces solo se queda en tu teléfono y no se sube a ningún repositorio.\n\n3. Qué no hacemos\nSin publicidad, sin rastreo, sin analíticas y sin venta de datos. No enviamos nada a servidores del desarrollador ni compartimos información con terceros.\n\n4. Responsabilidad\nEres responsable de cuidar tu contraseña y tu respuesta de seguridad. Si las olvidas y no tienes pregunta de seguridad configurada, no será posible recuperar la cuenta.\n\n5. Cambios y contacto\nPuedes dejar de usar la app en cualquier momento; al desinstalarla se eliminan todos los datos locales. Dudas o sugerencias: abre un issue en github.com/MatthTorres/spendly.\n\nÚltima actualización: diciembre de 2026.</string>
+
+    <string name="doc_sobre">SOBRE NOSOTROS — Spendly\n\nSpendly es una aplicación independiente y de código abierto para anotar gastos diarios desde el celular y dejar atrás la hoja de cálculo.\n\n• Licencia: MIT (código abierto)\n• Código fuente: github.com/MatthTorres/spendly\n• Sin publicidad, sin cuentas en la nube obligatorias y sin rastreo.\n• Tus datos siempre en tu teléfono, con respaldo opcional en tu GitHub.\n\n¿Por qué existe? Porque anotar gastos debería tomar segundos, no una tarde frente a la computadora.\n\n¿Sugerencias o errores? Abre un issue en el repositorio de GitHub y lo revisamos.\n\nGracias por usar Spendly 💚.</string>
+
+    <string name="doc_guia">CÓMO ACTIVAR EL RESPALDO (guía rápida)\n\nPaso 1 — Crea una cuenta gratis en github.com (si aún no tienes).\n\nPaso 2 — Crea un repositorio privado:\n 1. En github.com pulsa el botón + (arriba a la derecha) y elige New repository.\n 2. Escribe un nombre, por ejemplo: mis-finanzas.\n 3. Marca Private y pulsa Create repository.\n\nPaso 3 — Crea tu token de acceso:\n 1. En github.com entra en tu foto → Settings.\n 2. Menú lateral: Developer settings → Personal access tokens → Tokens (classic).\n 3. Pulsa Generate new token (classic).\n 4. Dale un nombre (ej: spendly), marca la casilla repo y pulsa Generate token.\n 5. Copia el token que empieza con ghp_ (solo se muestra una vez).\n\nPaso 4 — Vuelve a esta pantalla y pega el token en Token de GitHub. En Repositorio escribe: tu-usuario/mis-finanzas (el mismo nombre del Paso 2).\n\nPaso 5 — Pulsa en orden: Paso 1 (probar y guardar), luego Paso 2 (subir mis datos).\n\nListo: cada gasto que guardes se copiará solo a tu repositorio privado.</string>
+
+
+
+
+
+</resources>

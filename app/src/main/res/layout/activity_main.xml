@@ -40,7 +40,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Inicio"
+                android:text="@string/tab_inicio"
                 android:textColor="@color/texto_suave"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -61,7 +61,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Añadir"
+                android:text="@string/tab_anadir"
                 android:textColor="@color/texto_suave"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -82,7 +82,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gastos"
+                android:text="@string/tab_gastos"
                 android:textColor="@color/texto_suave"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -103,10 +103,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ajustes"
+                android:text="@string/tab_ajustes"
                 android:textColor="@color/texto_suave"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
-
