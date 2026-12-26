@@ -50,6 +50,17 @@
         android:textColor="@color/primario"
         android:textSize="15sp" />
 
+    <Button
+        android:id="@+id/btnImportar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_boton_secundario"
+        android:elevation="0dp"
+        android:text="@string/btn_importar"
+        android:textColor="@color/primario"
+        android:textSize="15sp" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

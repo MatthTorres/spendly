@@ -170,6 +170,23 @@
     <string name="dlg_nueva_pass_t">Nova senha</string>
     <string name="msg_pass_act_ok">Senha atualizada. Você já pode entrar.</string>
 
+    <!-- ===== Importar ===== -->
+    <string name="btn_importar">📥 Importar planilha</string>
+    <string name="dlg_importar_t">Importar gastos</string>
+    <string name="map_fecha">Data</string>
+    <string name="map_hora">Hora</string>
+    <string name="map_nombre">Nome</string>
+    <string name="map_tipo">Tipo</string>
+    <string name="map_monto">Valor</string>
+    <string name="map_ignorar">Ignorar</string>
+    <string name="msg_import_ok">%1$d gastos importados</string>
+    <string name="msg_import_parcial">Importados %1$d · ignorados %2$d</string>
+    <string name="msg_import_vacio">Nenhuma linha encontrada para importar</string>
+    <string name="msg_import_error">Não foi possível ler o arquivo</string>
+    <string name="msg_import_monto">A coluna de valor é obrigatória</string>
+    <string name="msg_gasto_importado">Gasto importado</string>
+    <string name="msg_import_preview">Arquivo: %1$s\nLinhas: %2$d\n\nVerifique como as colunas foram mapeadas e corrija se necessário.</string>
+
     <!-- ===== Documentos ===== -->
     <string name="dlg_terminos">Termos de uso</string>
     <string name="btn_entendido">Entendi</string>

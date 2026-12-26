@@ -170,6 +170,23 @@
     <string name="dlg_nueva_pass_t">Nueva contraseña</string>
     <string name="msg_pass_act_ok">Contraseña actualizada. Ya puedes iniciar sesión.</string>
 
+    <!-- ===== Importar ===== -->
+    <string name="btn_importar">📥 Importar hoja de cálculo</string>
+    <string name="dlg_importar_t">Importar gastos</string>
+    <string name="map_fecha">Fecha</string>
+    <string name="map_hora">Hora</string>
+    <string name="map_nombre">Nombre</string>
+    <string name="map_tipo">Tipo</string>
+    <string name="map_monto">Monto</string>
+    <string name="map_ignorar">Ignorar</string>
+    <string name="msg_import_ok">Se importaron %1$d gastos</string>
+    <string name="msg_import_parcial">Importados %1$d · ignorados %2$d</string>
+    <string name="msg_import_vacio">No se encontraron filas para importar</string>
+    <string name="msg_import_error">No se pudo leer el archivo</string>
+    <string name="msg_import_monto">La columna de monto es obligatoria</string>
+    <string name="msg_gasto_importado">Gasto importado</string>
+    <string name="msg_import_preview">Archivo: %1$s\nFilas: %2$d\n\nRevisa cómo se mapearon las columnas y corrige si hace falta.</string>
+
     <!-- ===== Documentos ===== -->
     <string name="dlg_terminos">Términos de uso</string>
     <string name="btn_entendido">Entendido</string>

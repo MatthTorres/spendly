@@ -55,6 +55,7 @@ import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -88,6 +89,8 @@ public class MainActivity extends Activity {
     private String fotoUri = null;
     private String fotoUriPendiente = null;
     private boolean fotoPendientePermiso = false;
+    private List<String[]> impFilas;
+    private String[] impHeader;
     private ListView listGastos;
     private TextView tvTotal;
     private Calendar selFecha;
@@ -632,6 +635,10 @@ public class MainActivity extends Activity {
         Button btnExportar = (Button) findViewById(R.id.btnExportar);
         btnExportar.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { exportarCsv(); }
+        });
+        Button btnImportar = (Button) findViewById(R.id.btnImportar);
+        btnImportar.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { importarCsv(); }
         });
         listGastos = (ListView) findViewById(R.id.listGastos);
         tvTotal = (TextView) findViewById(R.id.tvTotal);
@@ -1199,6 +1206,7 @@ public class MainActivity extends Activity {
 
     // ---- Fotos de facturas ----
     private static final int REQ_FOTO = 1010;
+    private static final int REQ_IMPORT = 1020;
 
     private void tomarFoto() {
         if (Build.VERSION.SDK_INT < 29
@@ -1245,6 +1253,9 @@ public class MainActivity extends Activity {
                 borrarArchivoFoto(fotoUriPendiente);
             }
             fotoUriPendiente = null;
+        } else if (requestCode == REQ_IMPORT && resultCode == RESULT_OK
+                && data != null && data.getData() != null) {
+            leerArchivoImport(data.getData());
         }
     }
 
@@ -1393,30 +1404,7 @@ public class MainActivity extends Activity {
     }
 
     private Double parseNumero(String s) {
-        if (s == null) return null;
-        s = s.replace(" ", "").replace("\u00A0", "");
-        if (s.isEmpty()) return null;
-        boolean hayPunto = s.indexOf('.') >= 0;
-        boolean hayComa = s.indexOf(',') >= 0;
-        if (hayPunto && hayComa) {
-            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-                s = s.replace(".", "").replace(',', '.');
-            } else {
-                s = s.replace(",", "");
-            }
-        } else if (hayComa) {
-            int iC = s.lastIndexOf(',');
-            if (s.length() - iC - 1 == 2) s = s.replace(',', '.');
-            else s = s.replace(",", "");
-        } else if (hayPunto) {
-            int iP = s.lastIndexOf('.');
-            if (s.length() - iP - 1 == 3) s = s.replace(".", "");
-        }
-        try {
-            return Double.parseDouble(s);
-        } catch (Exception e) {
-            return null;
-        }
+        return Csv.parseNumero(s);
     }
 
     private Long extraerFecha(String texto) {
@@ -1590,6 +1578,222 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton(getString(R.string.btn_mantener), null)
                 .show();
+    }
+
+    // ---- Importar desde hoja de cálculo (CSV) ----
+    private void importarCsv() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                    "text/csv", "text/plain", "text/comma-separated-values",
+                    "text/x-comma-separated-values", "application/vnd.ms-excel"});
+            startActivityForResult(i, REQ_IMPORT);
+        } catch (Exception e) {
+            toast(getString(R.string.msg_import_error));
+        }
+    }
+
+    private void leerArchivoImport(Uri uri) {
+        try {
+            java.io.InputStream is = getContentResolver().openInputStream(uri);
+            if (is == null) {
+                toast(getString(R.string.msg_import_error));
+                return;
+            }
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            is.close();
+            byte[] bytes = bos.toByteArray();
+            String texto = new String(bytes, "UTF-8");
+            if (texto.indexOf('\uFFFD') >= 0) {
+                texto = new String(bytes, "windows-1252");
+            }
+            if (texto.startsWith("\uFEFF")) texto = texto.substring(1);
+            String nom = uri.getLastPathSegment();
+            if (nom == null || nom.isEmpty()) nom = "archivo.csv";
+            int dp2 = nom.lastIndexOf(':');
+            if (dp2 >= 0) nom = nom.substring(dp2 + 1);
+            prepararImport(texto, nom);
+        } catch (Exception e) {
+            toast(getString(R.string.msg_import_error));
+        }
+    }
+
+    private void prepararImport(String texto, String nombreArchivo) {
+        String primera = null;
+        for (String linea : texto.split("\n", -1)) {
+            if (!linea.trim().isEmpty()) {
+                primera = linea;
+                break;
+            }
+        }
+        List<String[]> filas = Csv.parsear(texto, Csv.detectarDelimitador(primera));
+        List<String[]> limpias = new ArrayList<String[]>();
+        for (String[] f : filas) {
+            boolean vacia = true;
+            for (String c : f) {
+                if (c != null && !c.trim().isEmpty()) { vacia = false; break; }
+            }
+            if (!vacia) limpias.add(f);
+        }
+        if (limpias.isEmpty()) {
+            toast(getString(R.string.msg_import_vacio));
+            return;
+        }
+        impFilas = limpias;
+        impHeader = null;
+        int[] mapeo;
+        int desde = 0;
+        int[] det = Csv.detectarColumnas(limpias.get(0));
+        if (det != null) {
+            mapeo = det;
+            impHeader = limpias.get(0);
+            desde = 1;
+        } else if (limpias.get(0).length >= 5) {
+            // orden de nuestra propia exportación: Fecha;Hora;Nombre;Tipo;Monto;Moneda
+            mapeo = new int[]{0, 1, 2, 3, 4};
+        } else {
+            mapeo = new int[]{-1, -1, -1, -1, limpias.get(0).length - 1};
+        }
+        mostrarDialogoMapeo(desde, mapeo, nombreArchivo);
+    }
+
+    private void mostrarDialogoMapeo(final int desde, int[] mapeoActual, final String nombreArchivo) {
+        final String[] etiquetas = {
+                getString(R.string.map_fecha), getString(R.string.map_hora),
+                getString(R.string.map_nombre), getString(R.string.map_tipo),
+                getString(R.string.map_monto)};
+        int numCols = 0;
+        for (String[] f : impFilas) {
+            if (f.length > numCols) numCols = f.length;
+        }
+        final String[] items = new String[numCols + 1];
+        items[0] = getString(R.string.map_ignorar);
+        for (int c = 0; c < numCols; c++) {
+            String etiqueta = "Col " + (c + 1);
+            if (impHeader != null && c < impHeader.length && impHeader[c] != null
+                    && !impHeader[c].trim().isEmpty()) {
+                etiqueta += ": " + impHeader[c].trim();
+            }
+            items[c + 1] = etiqueta;
+        }
+        LinearLayout ll = new LinearLayout(this);
+        ll.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(16);
+        ll.setPadding(pad, 0, pad, 0);
+        final Spinner[] spins = new Spinner[5];
+        for (int t = 0; t < 5; t++) {
+            LinearLayout fila = new LinearLayout(this);
+            fila.setOrientation(LinearLayout.HORIZONTAL);
+            TextView lbl = new TextView(this);
+            lbl.setText(etiquetas[t]);
+            lbl.setTextColor(getResources().getColor(R.color.texto));
+            lbl.setTextSize(14);
+            fila.addView(lbl, new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f));
+            Spinner sp = new Spinner(this);
+            sp.setAdapter(new ArrayAdapter<String>(this,
+                    android.R.layout.simple_spinner_dropdown_item, items));
+            int sel = mapeoActual[t] >= 0 && mapeoActual[t] + 1 < items.length
+                    ? mapeoActual[t] + 1 : 0;
+            sp.setSelection(sel);
+            fila.addView(sp, new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.8f));
+            spins[t] = sp;
+            ll.addView(fila);
+        }
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.dlg_importar_t))
+                .setMessage(getString(R.string.msg_import_preview,
+                        nombreArchivo, impFilas.size() - desde))
+                .setView(ll)
+                .setPositiveButton(getString(R.string.btn_importar), null)
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
+                .show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                int[] m = new int[5];
+                for (int t = 0; t < 5; t++) {
+                    int sel = spins[t].getSelectedItemPosition();
+                    m[t] = sel <= 0 ? -1 : sel - 1;
+                }
+                if (m[4] < 0) {
+                    toast(getString(R.string.msg_import_monto));
+                    return;
+                }
+                dlg.dismiss();
+                ejecutarImport(m, desde);
+            }
+        });
+    }
+
+    private static String firmaImport(long fecha, double monto, String nombre, String tipo) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd", Locale.US);
+        return f.format(new Date(fecha)) + "|"
+                + String.format(Locale.US, "%.2f", monto) + "|"
+                + nombre.trim().toLowerCase(Locale.US) + "|"
+                + tipo.trim().toLowerCase(Locale.US);
+    }
+
+    private void ejecutarImport(int[] m, int desde) {
+        int iF = m[0], iH = m[1], iN = m[2], iT = m[3], iM = m[4];
+        List<Gasto> gastos = Store.loadGastos();
+        java.util.Set<String> firmas = new java.util.HashSet<String>();
+        for (Gasto g : gastos) firmas.add(firmaImport(g.fecha, g.monto, g.nombre, g.tipo));
+        String tipoDef = Store.getTipoPorDefecto();
+        long hoy = System.currentTimeMillis();
+        int ok = 0, omit = 0;
+        for (int i = desde; i < impFilas.size(); i++) {
+            String[] fila = impFilas.get(i);
+            if (iM >= fila.length) { omit++; continue; }
+            if (fila[0] != null && "TOTAL".equalsIgnoreCase(fila[0].trim())) { omit++; continue; }
+            Double monto = Csv.monto(fila[iM]);
+            if (monto == null || monto <= 0) { omit++; continue; }
+            String nombre = (iN >= 0 && iN < fila.length) ? fila[iN].trim() : "";
+            if (nombre.isEmpty()) nombre = getString(R.string.msg_gasto_importado);
+            Long fecha = (iF >= 0 && iF < fila.length) ? Csv.fecha(fila[iF]) : null;
+            long fechaMs = fecha != null ? fecha : hoy;
+            long horaMs = hoy;
+            if (iH >= 0 && iH < fila.length) {
+                String hs = Csv.hora(fila[iH]);
+                if (hs != null) {
+                    Calendar hc = Calendar.getInstance();
+                    hc.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hs.substring(0, 2)));
+                    hc.set(Calendar.MINUTE, Integer.parseInt(hs.substring(3, 5)));
+                    hc.set(Calendar.SECOND, 0);
+                    hc.set(Calendar.MILLISECOND, 0);
+                    horaMs = hc.getTimeInMillis();
+                }
+            }
+            String tipo = (iT >= 0 && iT < fila.length) ? fila[iT].trim() : "";
+            if (tipo.isEmpty()) tipo = tipoDef;
+            String f = firmaImport(fechaMs, monto, nombre, tipo);
+            if (firmas.contains(f)) { omit++; continue; }
+            firmas.add(f);
+            Gasto g = Store.newGasto();
+            g.monto = monto;
+            g.fecha = fechaMs;
+            g.hora = horaMs;
+            g.nombre = nombre;
+            g.tipo = tipo;
+            g.foto = "";
+            gastos.add(g);
+            Store.addTipo(tipo);
+            ok++;
+        }
+        if (ok > 0) Store.saveGastos(gastos);
+        if (ok == 0 && omit == 0) {
+            toast(getString(R.string.msg_import_vacio));
+        } else if (omit > 0) {
+            toast(getString(R.string.msg_import_parcial, ok, omit));
+        } else {
+            toast(getString(R.string.msg_import_ok, ok));
+        }
+        showLista();
     }
 
     private void mostrarAvisoExportacion(final Uri uri, String nombre) {

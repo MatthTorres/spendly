@@ -14,8 +14,8 @@ android {
         applicationId 'com.finanzas.app'
         minSdk 24
         targetSdk 34
-        versionCode 20
-        versionName '3.3.0'
+        versionCode 21
+        versionName '3.4.0'
     }
     buildToolsVersion '34.0.0'
     signingConfigs {

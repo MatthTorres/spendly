@@ -170,6 +170,23 @@
     <string name="dlg_nueva_pass_t">New password</string>
     <string name="msg_pass_act_ok">Password updated. You can log in now.</string>
 
+    <!-- ===== Importar ===== -->
+    <string name="btn_importar">📥 Import spreadsheet</string>
+    <string name="dlg_importar_t">Import expenses</string>
+    <string name="map_fecha">Date</string>
+    <string name="map_hora">Time</string>
+    <string name="map_nombre">Name</string>
+    <string name="map_tipo">Type</string>
+    <string name="map_monto">Amount</string>
+    <string name="map_ignorar">Ignore</string>
+    <string name="msg_import_ok">Imported %1$d expenses</string>
+    <string name="msg_import_parcial">Imported %1$d · skipped %2$d</string>
+    <string name="msg_import_vacio">No rows found to import</string>
+    <string name="msg_import_error">Could not read the file</string>
+    <string name="msg_import_monto">The amount column is required</string>
+    <string name="msg_gasto_importado">Imported expense</string>
+    <string name="msg_import_preview">File: %1$s\nRows: %2$d\n\nCheck how the columns were mapped and fix them if needed.</string>
+
     <!-- ===== Documentos ===== -->
     <string name="dlg_terminos">Terms of use</string>
     <string name="btn_entendido">Got it</string>
