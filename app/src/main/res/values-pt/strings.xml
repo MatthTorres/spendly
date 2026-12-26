@@ -31,13 +31,10 @@
     <string name="home_saludo">Olá, %1$s 👋</string>
     <string name="home_subtitulo">Aqui está o resumo dos seus gastos</string>
     <string name="home_total_registrado">Total gasto</string>
-    <string name="home_resp">Backup</string>
-    <string name="home_resp_ok">✅ backup ativo em %1$s</string>
-    <string name="home_resp_no">⚪ sem backup ainda</string>
     <string name="home_acciones">Ações rápidas</string>
     <string name="home_btn_anadir">➕ Adicionar novo gasto</string>
     <string name="home_btn_ver">📋 Ver meus gastos</string>
-    <string name="home_btn_ajustes">⚙️ Ajustes e backup</string>
+    <string name="home_btn_ajustes">⚙️ Ajustes</string>
     <string name="home_count_one">1 gasto registrado</string>
     <string name="home_count_many">%1$d gastos registrados</string>
 
@@ -70,21 +67,6 @@
     <string name="aj_tipo_defecto">Tipo de gasto padrão</string>
     <string name="btn_guardar_cambios">Salvar alterações</string>
 
-    <!-- ===== GitHub ===== -->
-    <string name="gh_titulo">Backup no GitHub (opcional)</string>
-    <string name="gh_desc">Se seu celular for perdido, seus dados ficam em uma conta privada do GitHub.</string>
-    <string name="gh_estado_sin">Status: sem backup ainda</string>
-    <string name="gh_estado_ok">Status: ✅ backup ativo em %1$s</string>
-    <string name="gh_guia">📖 Guia passo a passo para ativar</string>
-    <string name="lbl_token">Token do GitHub</string>
-    <string name="hint_token">Cole seu token (começa com ghp_)</string>
-    <string name="lbl_repositorio">Repositório</string>
-    <string name="hint_repo">Exemplo: seu-usuario/meus-gastos</string>
-    <string name="lbl_rama">Branch (avançado)</string>
-    <string name="hint_rama">Deixe vazio se não souber o que é</string>
-    <string name="gh_paso1">Passo 1: Testar e salvar</string>
-    <string name="gh_paso2">Passo 2: Enviar meus dados</string>
-    <string name="gh_paso3">Passo 3: Baixar meus dados</string>
 
     <!-- ===== Cuenta ===== -->
     <string name="aj_cuenta">Conta</string>
@@ -112,7 +94,6 @@
     <string name="msg_responde_pregunta">Responda a pergunta de segurança (ela permitirá recuperar sua senha)</string>
     <string name="msg_correo_registrado">Este e-mail já está registrado</string>
     <string name="msg_cuenta_creada">Conta criada</string>
-    <string name="msg_cuenta_sync">Conta sincronizada com o GitHub</string>
     <string name="msg_perfil_guardado">Perfil salvo</string>
     <string name="msg_monto_invalido">Digite um valor válido</string>
     <string name="msg_monto_cero">O valor deve ser maior que zero</string>
@@ -191,27 +172,11 @@
 
     <!-- ===== Documentos ===== -->
     <string name="dlg_terminos">Termos de uso</string>
-    <string name="dlg_guia">Guia de backup</string>
     <string name="btn_entendido">Entendi</string>
     <string name="btn_cerrar">Fechar</string>
     <string name="dlg_politica">Política de privacidade</string>
     <string name="dlg_sobre">Sobre nós</string>
 
-    <!-- ===== Respaldo / GitHub ===== -->
-    <string name="dlg_respalda_t">Faça backup dos seus dados</string>
-    <string name="msg_respalda">Você pode sincronizar seus usuários, perfil e gastos para um repositório privado do GitHub para não perdê-los se trocar de celular. Configure na seção de backup do GitHub abaixo.</string>
-    <string name="btn_ir_alli">Ir lá</string>
-    <string name="btn_ahora_no">Agora não</string>
-    <string name="msg_pegar_token">Cole o token e o repositório</string>
-    <string name="msg_probando">Testando conexão...</string>
-    <string name="msg_conn_ok">Conexão OK. Agora toque no Passo 2: Enviar meus dados</string>
-    <string name="msg_subiendo">Enviando dados...</string>
-    <string name="msg_subido">Dados enviados ao GitHub</string>
-    <string name="msg_descargando">Baixando dados...</string>
-    <string name="msg_descargado">Dados baixados do GitHub</string>
-    <string name="dlg_descargar_t">Baixar dados</string>
-    <string name="msg_descargar_conf">Isso SUBSTITUI os gastos e o perfil deste celular pelos que você tem no GitHub. Faça isso só se quiser restaurar uma cópia. Continuar?</string>
-    <string name="btn_si_descargar">Sim, baixar</string>
     <string name="msg_cerrar_sesion">Sair da sua conta? Seus dados ficam no celular.</string>
 
     <!-- ===== Exportación ===== -->
@@ -250,13 +215,12 @@
         <item>Português</item>
     </string-array>
 
-    <string name="doc_terminos">TERMOS DE USO — Spendly\n\n1. Uso do app\nSpendly é uma ferramenta pessoal e gratuita para anotar seus gastos diários. Sem publicidade, sem venda de dados, sem cobranças.\n\n2. Seus dados\nSeus gastos, perfil e usuários ficam armazenados localmente no seu celular. Se você ativar a sincronização com o GitHub, eles também são copiados para o seu próprio repositório privado. Nenhum dado é enviado aos servidores do desenvolvedor.\n\n3. Contas e senhas\nVocê é responsável por manter suas credenciais. As senhas são armazenadas com hash SHA-256, nunca em texto plano. Não há recuperação de senha por e-mail: se esquecer, deverá criar uma conta nova.\n\n4. Sincronização com o GitHub (opcional)\nRequer um token pessoal e um repositório privado seus. O uso do GitHub está sujeito aos próprios termos e condições. Se o mesmo dado mudar em dois lugares, vale o último salvo.\n\n5. Responsabilidade\nOs valores e registros são inseridos por você. O app não oferece consultoria financeira, orçamentos nem recomendações de investimento.\n\n6. Mudanças nestes termos\nPodem ser atualizados em futuras versões do app. O uso contínuo implica a aceitação da versão vigente.\n\n7. Licença\nCódigo aberto sob licença MIT: github.com/MatthTorres/spendly\n\nÚltima atualização: dezembro de 2026.</string>
+    <string name="doc_terminos">TERMOS DE USO — Spendly\n\n1. Uso do app\nSpendly é uma ferramenta pessoal e gratuita para anotar seus gastos diários. Sem publicidade, sem venda de dados, sem cobranças.\n\n2. Seus dados\nSeus gastos, perfil e usuários ficam armazenados localmente no seu celular. Nenhum dado é enviado aos servidores do desenvolvedor.\n\n3. Contas e senhas\nVocê é responsável por manter suas credenciais. As senhas são armazenadas com hash SHA-256, nunca em texto plano. Não há recuperação de senha por e-mail: se esquecer, deverá criar uma conta nova.\n\n4. Responsabilidade\nOs valores e registros são inseridos por você. O app não oferece consultoria financeira, orçamentos nem recomendações de investimento.\n\n5. Mudanças nestes termos\nPodem ser atualizados em futuras versões do app. O uso contínuo implica a aceitação da versão vigente.\n\n6. Licença\nCódigo aberto sob licença MIT: github.com/MatthTorres/spendly\n\nÚltima atualização: dezembro de 2026.</string>
 
-    <string name="doc_privacidad">POLÍTICA DE PRIVACIDADE — Spendly\n\n1. Quais dados guardamos\nApenas os que você insere: nome de usuário, e-mail, senha (armazenada como hash SHA-256, nunca em texto plano), pergunta e resposta de segurança (também com hash) e seus gastos com valores, datas, tipos, moeda e tema.\n\n2. Onde ficam armazenados\nNo armazenamento privado do seu celular. O app não tem servidores próprios. Se você ativar a sincronização opcional, os dados são copiados para O SEU repositório privado do GitHub; o token que você digita fica só no seu celular e nunca é enviado a nenhum repositório.\n\n3. O que não fazemos\nSem publicidade, sem rastreamento, sem análises e sem venda de dados. Não enviamos nada aos servidores do desenvolvedor nem compartilhamos informações com terceiros.\n\n4. Responsabilidade\nVocê é responsável por cuidar da sua senha e da sua resposta de segurança. Se as esquecer e não tiver pergunta de segurança configurada, não será possível recuperar a conta.\n\n5. Mudanças e contato\nVocê pode parar de usar o app a qualquer momento; ao desinstalar, todos os dados locais são eliminados. Dúvidas ou sugestões: abra uma issue em github.com/MatthTorres/spendly.\n\nÚltima atualização: dezembro de 2026.</string>
+    <string name="doc_privacidad">POLÍTICA DE PRIVACIDADE — Spendly\n\n1. Quais dados guardamos\nApenas os que você insere: nome de usuário, e-mail, senha (armazenada como hash SHA-256, nunca em texto plano), pergunta e resposta de segurança (também com hash) e seus gastos com valores, datas, tipos, moeda e tema.\n\n2. Onde ficam armazenados\nNo armazenamento privado do seu celular. O app não tem servidores próprios.\n\n3. O que não fazemos\nSem publicidade, sem rastreamento, sem análises e sem venda de dados. Não enviamos nada aos servidores do desenvolvedor nem compartilhamos informações com terceiros.\n\n4. Responsabilidade\nVocê é responsável por cuidar da sua senha e da sua resposta de segurança. Se as esquecer e não tiver pergunta de segurança configurada, não será possível recuperar a conta.\n\n5. Mudanças e contato\nVocê pode parar de usar o app a qualquer momento; ao desinstalar, todos os dados locais são eliminados. Dúvidas ou sugestões: abra uma issue em github.com/MatthTorres/spendly.\n\nÚltima atualização: dezembro de 2026.</string>
 
-    <string name="doc_sobre">SOBRE NÓS — Spendly\n\nSpendly é um aplicativo independente e de código aberto para anotar gastos diários pelo celular e deixar a planilha para trás.\n\n• Licença: MIT (código aberto)\n• Código-fonte: github.com/MatthTorres/spendly\n• Sem publicidade, sem contas de nuvem obrigatórias e sem rastreamento.\n• Seus dados sempre no seu celular, com backup opcional para o seu GitHub.\n\nPor que existe? Porque anotar gastos deveria levar segundos, não uma tarde na frente do computador.\n\nSugestões ou erros? Abra uma issue no repositório do GitHub e vamos olhar.\n\nObrigado por usar Spendly 💚.</string>
+    <string name="doc_sobre">SOBRE NÓS — Spendly\n\nSpendly é um aplicativo independente e de código aberto para anotar gastos diários pelo celular e deixar a planilha para trás.\n\n• Licença: MIT (código aberto)\n• Código-fonte: github.com/MatthTorres/spendly\n• Sem publicidade, sem contas de nuvem obrigatórias e sem rastreamento.\n• Seus dados sempre no seu celular.\n\nPor que existe? Porque anotar gastos deveria levar segundos, não uma tarde na frente do computador.\n\nSugestões ou erros? Abra uma issue no repositório do GitHub e vamos olhar.\n\nObrigado por usar Spendly 💚.</string>
 
-    <string name="doc_guia">COMO ATIVAR O BACKUP (guia rápido)\n\nPasso 1 — Crie uma conta grátis em github.com (se ainda não tem).\n\nPasso 2 — Crie um repositório privado:\n 1. Em github.com clique no botão + (canto superior direito) e escolha New repository.\n 2. Digite um nome, por exemplo: meus-gastos.\n 3. Marque Private e clique em Create repository.\n\nPasso 3 — Crie seu token de acesso:\n 1. Em github.com entre na sua foto → Settings.\n 2. Menu lateral: Developer settings → Personal access tokens → Tokens (classic).\n 3. Clique em Generate new token (classic).\n 4. Dê um nome (ex.: spendly), marque a caixa repo e clique em Generate token.\n 5. Copie o token que começa com ghp_ (ele é mostrado só uma vez).\n\nPasso 4 — Volte a esta tela e cole o token em Token do GitHub. Em Repositório digite: seu-usuario/meus-gastos (o mesmo nome do Passo 2).\n\nPasso 5 — Clique em ordem: Passo 1 (testar e salvar) e depois Passo 2 (enviar meus dados).\n\nPronto: cada gasto que você salvar será copiado para o seu repositório privado.</string>
 </resources>
 
 

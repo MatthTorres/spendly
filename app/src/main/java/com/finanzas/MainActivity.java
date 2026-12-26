@@ -221,13 +221,6 @@ public class MainActivity extends Activity {
             tvConteo.setText(getString(R.string.home_count_many, gastos.size()));
         }
 
-        TextView tvEstado = (TextView) findViewById(R.id.tvHomeEstado);
-        if (GitHub.isConfigured()) {
-            tvEstado.setText(getString(R.string.home_resp_ok, Store.prefsString("gh_repo", "")));
-        } else {
-            tvEstado.setText(getString(R.string.home_resp_no));
-        }
-
         findViewById(R.id.btnInicioAnadir).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { showAddGasto(); }
         });
@@ -273,7 +266,6 @@ public class MainActivity extends Activity {
                 toast(getString(R.string.msg_validando));
                 new Thread(new Runnable() {
                     public void run() {
-                        Store.pullUsuarios();
                         final Usuario u = Store.findUser(correo);
                         final boolean ok = Store.checkPassword(u, pass);
                         if (ok && u != null) {
@@ -281,12 +273,10 @@ public class MainActivity extends Activity {
                             if (!u.password.equals(h)) {
                                 u.password = h;
                                 Store.saveUser(u);
-                                Store.pushUsuarios();
                             }
                         }
                         if (ok) {
                             Store.setSession(correo);
-                            Store.pullDatos(correo);
                             String nom = Store.getNombreUsuario();
                             if ((nom.isEmpty() || nom.equals("Usuario"))
                                     && u != null && u.nombre != null && !u.nombre.isEmpty()) {
@@ -385,11 +375,6 @@ public class MainActivity extends Activity {
                     recreate();
                 } else {
                     showInicio();
-                }
-                if (GitHub.isConfigured()) {
-                    syncEnHilo(new SyncTask() {
-                        public String run() { return Store.pushAll(); }
-                    }, getString(R.string.msg_cuenta_sync));
                 }
             }
         });
@@ -502,137 +487,6 @@ public class MainActivity extends Activity {
             public void onClick(View v) { dialogoCambiarContrasena(); }
         });
 
-        // ---- Sincronización con GitHub ----
-        final EditText etGhToken = (EditText) findViewById(R.id.etGhToken);
-        final EditText etGhRepo = (EditText) findViewById(R.id.etGhRepo);
-        final EditText etGhBranch = (EditText) findViewById(R.id.etGhBranch);
-        Button btnGhProbar = (Button) findViewById(R.id.btnGhProbar);
-        Button btnGhSubir = (Button) findViewById(R.id.btnGhSubir);
-        Button btnGhBajar = (Button) findViewById(R.id.btnGhBajar);
-        etGhToken.setText(Store.prefsString("gh_token", ""));
-        etGhRepo.setText(Store.prefsString("gh_repo", ""));
-        etGhBranch.setText(Store.prefsString("gh_branch", ""));
-        final TextView tvGhEstado = (TextView) findViewById(R.id.tvGhEstado);
-        if (GitHub.isConfigured()) {
-            tvGhEstado.setText(getString(R.string.gh_estado_ok, Store.prefsString("gh_repo", "")));
-        } else {
-            tvGhEstado.setText(getString(R.string.gh_estado_sin));
-        }
-        Button btnGhGuia = (Button) findViewById(R.id.btnGhGuia);
-        btnGhGuia.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { mostrarGuiaGitHub(); }
-        });
-
-        btnGhProbar.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
-                if (!GitHub.isConfigured()) {
-                    toast(getString(R.string.msg_pegar_token));
-                    return;
-                }
-                toast(getString(R.string.msg_probando));
-                syncEnHilo(new SyncTask() {
-                    public String run() { return GitHub.testConnection(); }
-                }, getString(R.string.msg_conn_ok), new Runnable() {
-                    public void run() {
-                        tvGhEstado.setText(getString(R.string.gh_estado_ok, Store.prefsString("gh_repo", "")));
-                    }
-                });
-            }
-        });
-        btnGhSubir.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
-                if (!GitHub.isConfigured()) {
-                    toast(getString(R.string.msg_pegar_token));
-                    return;
-                }
-                toast(getString(R.string.msg_subiendo));
-                syncEnHilo(new SyncTask() {
-                    public String run() { return Store.pushAll(); }
-                }, getString(R.string.msg_subido));
-            }
-        });
-        btnGhBajar.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                guardarConfigGh(etGhToken, etGhRepo, etGhBranch);
-                if (!GitHub.isConfigured()) {
-                    toast(getString(R.string.msg_pegar_token));
-                    return;
-                }
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle(getString(R.string.dlg_descargar_t))
-                        .setMessage(getString(R.string.msg_descargar_conf))
-                        .setPositiveButton(getString(R.string.btn_si_descargar), new DialogInterface.OnClickListener() {
-                            public void onClick(android.content.DialogInterface d, int which) {
-                                toast(getString(R.string.msg_descargando));
-                                syncEnHilo(new SyncTask() {
-                                    public String run() { return Store.pullAll(); }
-                                }, getString(R.string.msg_descargado));
-                            }
-                        })
-                        .setNegativeButton(getString(R.string.btn_cancelar), null)
-                        .show();
-            }
-        });
-
-        // Aviso único para activar la sincronización
-        if (!GitHub.isConfigured() && Store.prefsString("gh_aviso", "").isEmpty()) {
-            Store.setPrefsString("gh_aviso", "1");
-            final ScrollView svPerfil = (ScrollView) contenedor.getChildAt(0);
-            new AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.dlg_respalda_t))
-                    .setMessage(getString(R.string.msg_respalda))
-                    .setPositiveButton(getString(R.string.btn_ir_alli), new DialogInterface.OnClickListener() {
-                        public void onClick(android.content.DialogInterface d, int which) {
-                            if (svPerfil != null) {
-                                svPerfil.post(new Runnable() {
-                                    public void run() {
-                                        svPerfil.smoothScrollTo(0, etGhToken.getTop());
-                                    }
-                                });
-                            }
-                        }
-                    })
-                    .setNegativeButton(getString(R.string.btn_ahora_no), null)
-                    .show();
-        }
-    }
-
-    private void guardarConfigGh(EditText t, EditText r, EditText b) {
-        GitHub.saveConfig(t.getText().toString(), r.getText().toString(), b.getText().toString());
-    }
-
-    public interface SyncTask {
-        String run();
-    }
-
-    private void syncEnHilo(final SyncTask task, final String okMsg) {
-        syncEnHilo(task, okMsg, null);
-    }
-
-    private void syncEnHilo(final SyncTask task, final String okMsg, final Runnable onOk) {
-        new Thread(new Runnable() {
-            public void run() {
-                String err = null;
-                try {
-                    err = task.run();
-                } catch (Exception e) {
-                    err = e.getMessage();
-                }
-                final String e = err;
-                runOnUiThread(new Runnable() {
-                    public void run() {
-                        if (e != null) {
-                            toast(e);
-                        } else {
-                            if (okMsg != null) toast(okMsg);
-                            if (onOk != null) onOk.run();
-                        }
-                    }
-                });
-            }
-        }).start();
     }
 
     private void savePerfil() {
@@ -648,11 +502,6 @@ public class MainActivity extends Activity {
         String idiomAntes = Store.getIdioma();
         Store.setIdioma(idiom);
         toast(getString(R.string.msg_perfil_guardado));
-        if (GitHub.isConfigured()) {
-            syncEnHilo(new SyncTask() {
-                public String run() { return Store.pushPerfil(); }
-            }, null);
-        }
         if (!tema.equals(temaAntes) || !idiom.equals(idiomAntes)) {
             volverAjustes = true;
             recreate();
@@ -772,11 +621,6 @@ public class MainActivity extends Activity {
         gastos.add(g);
         Store.saveGastos(gastos);
         toast(getString(R.string.msg_gasto_guardado));
-        if (GitHub.isConfigured()) {
-            syncEnHilo(new SyncTask() {
-                public String run() { return Store.pushGastos(); }
-            }, null);
-        }
         showLista();
     }
 
@@ -954,89 +798,6 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    // ---- Guía de GitHub ----
-    private static final String GUIA_GITHUB =
-            "CÓMO ACTIVAR EL RESPALDO (guía rápida)\n\n" +
-            "Paso 1 — Crea una cuenta gratis en github.com (si aún no tienes).\n\n" +
-            "Paso 2 — Crea un repositorio privado:\n" +
-            " 1. En github.com pulsa el botón + (arriba a la derecha) y elige New repository.\n" +
-            " 2. Escribe un nombre, por ejemplo: mis-finanzas.\n" +
-            " 3. Marca Private y pulsa Create repository.\n\n" +
-            "Paso 3 — Crea tu token de acceso:\n" +
-            " 1. En github.com entra en tu foto → Settings.\n" +
-            " 2. Menú lateral: Developer settings → Personal access tokens → Tokens (classic).\n" +
-            " 3. Pulsa Generate new token (classic).\n" +
-            " 4. Dale un nombre (ej: spendly), marca la casilla repo y pulsa Generate token.\n" +
-            " 5. Copia el token que empieza con ghp_ (solo se muestra una vez).\n\n" +
-            "Paso 4 — Vuelve a esta pantalla y pega el token en Token de GitHub. En Repositorio escribe: tu-usuario/mis-finanzas (el mismo nombre del Paso 2).\n\n" +
-            "Paso 5 — Pulsa en orden: Paso 1 (probar y guardar), luego Paso 2 (subir mis datos).\n\n" +
-            "Listo: cada gasto que guardes se copiará solo a tu repositorio privado.";
-
-    private void mostrarGuiaGitHub() {
-        ScrollView sv = new ScrollView(this);
-        TextView tv = new TextView(this);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        tv.setPadding(pad, pad, pad, pad);
-        tv.setTextSize(14);
-        tv.setTextColor(getResources().getColor(R.color.texto));
-        tv.setText(getString(R.string.doc_guia));
-        sv.addView(tv);
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.dlg_guia))
-                .setView(sv)
-                .setPositiveButton(getString(R.string.btn_entendido), null)
-                .show();
-    }
-
-    private static final String TEXTO_PRIVACIDAD =
-            "POLÍTICA DE PRIVACIDAD — Spendly\n\n" +
-            "1. Qué datos guardamos\n" +
-            "Solo los que tú introduces: nombre de usuario, correo, contraseña (guardada como hash SHA-256, nunca en texto plano), pregunta y respuesta de seguridad (también hasheadas) y tus gastos con sus montos, fechas, tipos, moneda y tema.\n\n" +
-            "2. Dónde se guardan\n" +
-            "En el almacenamiento privado de tu teléfono. La app no tiene servidores propios. Si activas la sincronización opcional, los datos se copian a TU repositorio privado de GitHub; el token que introduces solo se queda en tu teléfono y no se sube a ningún repositorio.\n\n" +
-            "3. Qué no hacemos\n" +
-            "Sin publicidad, sin rastreo, sin analíticas y sin venta de datos. No enviamos nada a servidores del desarrollador ni compartimos información con terceros.\n\n" +
-            "4. Responsabilidad\n" +
-            "Eres responsable de cuidar tu contraseña y tu respuesta de seguridad. Si las olvidas y no tienes pregunta de seguridad configurada, no será posible recuperar la cuenta.\n\n" +
-            "5. Cambios y contacto\n" +
-            "Puedes dejar de usar la app en cualquier momento; al desinstalarla se eliminan todos los datos locales. Dudas o sugerencias: abre un issue en github.com/MatthTorres/spendly.\n\n" +
-            "Última actualización: diciembre de 2026.";
-
-    private static final String TEXTO_SOBRE =
-            "SOBRE NOSOTROS — Spendly\n\n" +
-            "Spendly es una aplicación independiente y de código abierto para anotar gastos diarios desde el celular y dejar atrás la hoja de cálculo.\n\n" +
-            "• Licencia: MIT (código abierto)\n" +
-            "• Código fuente: github.com/MatthTorres/spendly\n" +
-            "• Sin publicidad, sin cuentas en la nube obligatorias y sin rastreo.\n" +
-            "• Tus datos siempre en tu teléfono, con respaldo opcional en tu GitHub.\n\n" +
-            "¿Por qué existe? Porque anotar gastos debería tomar segundos, no una tarde frente a la computadora.\n\n" +
-            "¿Sugerencias o errores? Abre un issue en el repositorio de GitHub y lo revisamos.\n\n" +
-            "Gracias por usar Spendly 💚.";
-
-    private static final String TEXTO_TERMINOS =
-            "TÉRMINOS DE USO — Spendly\n\n" +
-            "1. Uso de la app\n" +
-            "Spendly es una herramienta personal y gratuita para anotar tus gastos diarios. " +
-            "No tiene publicidad, no vende datos y no realiza cobros.\n\n" +
-            "2. Tus datos\n" +
-            "Tus gastos, perfil y usuarios se guardan localmente en tu teléfono. " +
-            "Si activas la sincronización con GitHub, además se copian a tu propio repositorio privado. " +
-            "Ningún dato se envía a servidores del desarrollador.\n\n" +
-            "3. Cuentas y contraseñas\n" +
-            "Eres responsable de mantener tus credenciales. Las contraseñas se almacenan con hash SHA-256, " +
-            "nunca en texto plano. No existe recuperación de contraseña: si la olvidas, deberás crear una cuenta nueva.\n\n" +
-            "4. Sincronización con GitHub (opcional)\n" +
-            "Requiere un token personal y un repositorio privado tuyos. El uso de GitHub está sujeto a sus propios " +
-            "términos y condiciones. Si hay cambios en el mismo dato desde dos lugares, prevalece el último guardado.\n\n" +
-            "5. Responsabilidad\n" +
-            "Los montos y registros son introducidos por ti. La app no ofrece asesoría financiera, presupuestos " +
-            "ni recomendaciones de inversión.\n\n" +
-            "6. Cambios en estos términos\n" +
-            "Pueden actualizarse en futuras versiones de la app. El uso continuo implica la aceptación de la versión vigente.\n\n" +
-            "7. Licencia\n" +
-            "Código abierto bajo licencia MIT: github.com/MatthTorres/spendly\n\n" +
-            "Última actualización: diciembre de 2026.";
-
     private void mostrarTerminos() {
         mostrarTexto(getString(R.string.dlg_terminos), getString(R.string.doc_terminos));
     }
@@ -1205,11 +966,6 @@ public class MainActivity extends Activity {
                         }
                         Store.guardarPregunta((String) sp.getSelectedItem(), r);
                         toast(getString(R.string.msg_pregunta_guardada));
-                        if (GitHub.isConfigured()) {
-                            syncEnHilo(new SyncTask() {
-                                public String run() { return Store.pushUsuarios(); }
-                            }, null);
-                        }
                     }
                 })
                 .setNegativeButton(getString(R.string.btn_cancelar), null)
@@ -1238,11 +994,6 @@ public class MainActivity extends Activity {
                         Store.setNombreUsuario(n);
                         ((TextView) findViewById(R.id.tvNombreCuenta)).setText(n);
                         toast(getString(R.string.msg_nombre_act));
-                        if (GitHub.isConfigured()) {
-                            syncEnHilo(new SyncTask() {
-                                public String run() { return Store.pushPerfil(); }
-                            }, null);
-                        }
                     }
                 })
                 .setNegativeButton(getString(R.string.btn_cancelar), null)
@@ -1271,11 +1022,6 @@ public class MainActivity extends Activity {
                         }
                         ((TextView) findViewById(R.id.tvCorreoCuenta)).setText(Store.getSession());
                         toast(getString(R.string.msg_correo_act));
-                        if (GitHub.isConfigured()) {
-                            syncEnHilo(new SyncTask() {
-                                public String run() { return Store.pushAll(); }
-                            }, null);
-                        }
                     }
                 })
                 .setNegativeButton(getString(R.string.btn_cancelar), null)
@@ -1347,11 +1093,6 @@ public class MainActivity extends Activity {
                         }
                         Store.cambiarContrasena(n);
                         toast(getString(R.string.msg_pass_act));
-                        if (GitHub.isConfigured()) {
-                            syncEnHilo(new SyncTask() {
-                                public String run() { return Store.pushUsuarios(); }
-                            }, null);
-                        }
                     }
                 })
                 .setNegativeButton(getString(R.string.btn_cancelar), null)
@@ -1419,11 +1160,6 @@ public class MainActivity extends Activity {
                         }
                         Store.saveGastos(lista);
                         toast(getString(R.string.msg_gasto_act));
-                        if (GitHub.isConfigured()) {
-                            syncEnHilo(new SyncTask() {
-                                public String run() { return Store.pushGastos(); }
-                            }, null);
-                        }
                         showLista();
                     }
                 })
@@ -1454,11 +1190,6 @@ public class MainActivity extends Activity {
                                     }
                                     Store.saveGastos(lista);
                                     toast(getString(R.string.msg_foto_quitada));
-                                    if (GitHub.isConfigured()) {
-                                        syncEnHilo(new SyncTask() {
-                                            public String run() { return Store.pushGastos(); }
-                                        }, null);
-                                    }
                                     showLista();
                                 }
                             }
@@ -1845,11 +1576,6 @@ public class MainActivity extends Activity {
     private void limpiarHistorial() {
         Store.limpiarGastos();
         toast(getString(R.string.msg_historial_borrado));
-        if (GitHub.isConfigured()) {
-            syncEnHilo(new SyncTask() {
-                public String run() { return Store.pushGastos(); }
-            }, null);
-        }
         showLista();
     }
 
@@ -1971,7 +1697,6 @@ public class MainActivity extends Activity {
         if ("sin_pregunta".equals(cod)) return getString(R.string.msg_sin_pregunta);
         if ("respuesta_mala".equals(cod)) return getString(R.string.msg_respuesta_mala);
         if ("pass_vacia".equals(cod)) return getString(R.string.msg_pass_vacia);
-        if ("sin_config".equals(cod)) return getString(R.string.msg_pegar_token);
         return cod;
     }
 

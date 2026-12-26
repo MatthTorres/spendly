@@ -31,13 +31,10 @@
     <string name="home_saludo">Hi, %1$s 👋</string>
     <string name="home_subtitulo">Here is your spending summary</string>
     <string name="home_total_registrado">Total spent</string>
-    <string name="home_resp">Backup</string>
-    <string name="home_resp_ok">✅ backup active on %1$s</string>
-    <string name="home_resp_no">⚪ no backup yet</string>
     <string name="home_acciones">Quick actions</string>
     <string name="home_btn_anadir">➕ Add new expense</string>
     <string name="home_btn_ver">📋 View my expenses</string>
-    <string name="home_btn_ajustes">⚙️ Settings and backup</string>
+    <string name="home_btn_ajustes">⚙️ Settings</string>
     <string name="home_count_one">1 expense logged</string>
     <string name="home_count_many">%1$d expenses logged</string>
 
@@ -70,21 +67,6 @@
     <string name="aj_tipo_defecto">Default expense type</string>
     <string name="btn_guardar_cambios">Save changes</string>
 
-    <!-- ===== GitHub ===== -->
-    <string name="gh_titulo">GitHub backup (optional)</string>
-    <string name="gh_desc">If your phone is lost, your data is kept in a private GitHub account.</string>
-    <string name="gh_estado_sin">Status: no backup yet</string>
-    <string name="gh_estado_ok">Status: ✅ backup active on %1$s</string>
-    <string name="gh_guia">📖 Step-by-step guide to set it up</string>
-    <string name="lbl_token">GitHub token</string>
-    <string name="hint_token">Paste your token (starts with ghp_)</string>
-    <string name="lbl_repositorio">Repository</string>
-    <string name="hint_repo">Example: your-user/my-expenses</string>
-    <string name="lbl_rama">Branch (advanced)</string>
-    <string name="hint_rama">Leave empty if you don\'t know what this is</string>
-    <string name="gh_paso1">Step 1: Test and save</string>
-    <string name="gh_paso2">Step 2: Upload my data</string>
-    <string name="gh_paso3">Step 3: Download my data</string>
 
     <!-- ===== Cuenta ===== -->
     <string name="aj_cuenta">Account</string>
@@ -112,7 +94,6 @@
     <string name="msg_responde_pregunta">Answer the security question (it will let you recover your password)</string>
     <string name="msg_correo_registrado">That email is already registered</string>
     <string name="msg_cuenta_creada">Account created</string>
-    <string name="msg_cuenta_sync">Account synced with GitHub</string>
     <string name="msg_perfil_guardado">Profile saved</string>
     <string name="msg_monto_invalido">Enter a valid amount</string>
     <string name="msg_monto_cero">Amount must be greater than zero</string>
@@ -191,27 +172,11 @@
 
     <!-- ===== Documentos ===== -->
     <string name="dlg_terminos">Terms of use</string>
-    <string name="dlg_guia">Backup guide</string>
     <string name="btn_entendido">Got it</string>
     <string name="btn_cerrar">Close</string>
     <string name="dlg_politica">Privacy policy</string>
     <string name="dlg_sobre">About us</string>
 
-    <!-- ===== Respaldo / GitHub ===== -->
-    <string name="dlg_respalda_t">Back up your data</string>
-    <string name="msg_respalda">You can sync your users, profile and expenses to a private GitHub repository so you do not lose them if you change phones. Set it up in the GitHub backup section below.</string>
-    <string name="btn_ir_alli">Go there</string>
-    <string name="btn_ahora_no">Not now</string>
-    <string name="msg_pegar_token">Enter the token and repository</string>
-    <string name="msg_probando">Testing connection...</string>
-    <string name="msg_conn_ok">Connection OK. Now tap Step 2: Upload my data</string>
-    <string name="msg_subiendo">Uploading...</string>
-    <string name="msg_subido">Data uploaded to GitHub</string>
-    <string name="msg_descargando">Downloading...</string>
-    <string name="msg_descargado">Data downloaded from GitHub</string>
-    <string name="dlg_descargar_t">Download data</string>
-    <string name="msg_descargar_conf">This REPLACES the expenses and profile on this phone with the ones you have on GitHub. Only do it if you want to restore a copy. Continue?</string>
-    <string name="btn_si_descargar">Yes, download</string>
     <string name="msg_cerrar_sesion">Log out of your account? Your data stays on the phone.</string>
 
     <!-- ===== Exportación ===== -->
@@ -250,13 +215,12 @@
         <item>Português</item>
     </string-array>
 
-    <string name="doc_terminos">TERMS OF USE — Spendly\n\n1. Use of the app\nSpendly is a personal, free tool to log your daily expenses. No ads, no data selling, no charges.\n\n2. Your data\nYour expenses, profile and users are stored locally on your phone. If you enable GitHub sync, they are also copied to your own private repository. No data is sent to the developer\'s servers.\n\n3. Accounts and passwords\nYou are responsible for keeping your credentials. Passwords are stored as SHA-256 hashes, never in plain text. There is no password recovery by email: if you forget it, you must create a new account.\n\n4. GitHub sync (optional)\nRequires your own personal token and private repository. Use of GitHub is subject to its own terms and conditions. If the same data changes in two places, the last save wins.\n\n5. Responsibility\nAmounts and records are entered by you. The app does not offer financial advice, budgets or investment recommendations.\n\n6. Changes to these terms\nThey may be updated in future versions of the app. Continued use means you accept the current version.\n\n7. License\nOpen source under the MIT license: github.com/MatthTorres/spendly\n\nLast updated: December 2026.</string>
+    <string name="doc_terminos">TERMS OF USE — Spendly\n\n1. Use of the app\nSpendly is a personal, free tool to log your daily expenses. No ads, no data selling, no charges.\n\n2. Your data\nYour expenses, profile and users are stored locally on your phone. No data is sent to the developer\'s servers.\n\n3. Accounts and passwords\nYou are responsible for keeping your credentials. Passwords are stored as SHA-256 hashes, never in plain text. There is no password recovery by email: if you forget it, you must create a new account.\n\n4. Responsibility\nAmounts and records are entered by you. The app does not offer financial advice, budgets or investment recommendations.\n\n5. Changes to these terms\nThey may be updated in future versions of the app. Continued use means you accept the current version.\n\n6. License\nOpen source under the MIT license: github.com/MatthTorres/spendly\n\nLast updated: December 2026.</string>
 
-    <string name="doc_privacidad">PRIVACY POLICY — Spendly\n\n1. What data we store\nOnly what you enter: username, email, password (stored as SHA-256 hash, never plain text), security question and answer (also hashed) and your expenses with amounts, dates, types, currency and theme.\n\n2. Where it is stored\nIn your phone\'s private storage. The app has no servers of its own. If you enable the optional sync, data is copied to YOUR private GitHub repository; the token you enter stays only on your phone and is never uploaded to any repository.\n\n3. What we do not do\nNo ads, no tracking, no analytics and no data selling. We send nothing to the developer\'s servers and share nothing with third parties.\n\n4. Responsibility\nYou are responsible for your password and security answer. If you forget them and no security question is set, the account cannot be recovered.\n\n5. Changes and contact\nYou can stop using the app at any time; uninstalling removes all local data. Questions or suggestions: open an issue at github.com/MatthTorres/spendly.\n\nLast updated: December 2026.</string>
+    <string name="doc_privacidad">PRIVACY POLICY — Spendly\n\n1. What data we store\nOnly what you enter: username, email, password (stored as SHA-256 hash, never plain text), security question and answer (also hashed) and your expenses with amounts, dates, types, currency and theme.\n\n2. Where it is stored\nIn your phone\'s private storage. The app has no servers of its own.\n\n3. What we do not do\nNo ads, no tracking, no analytics and no data selling. We send nothing to the developer\'s servers and share nothing with third parties.\n\n4. Responsibility\nYou are responsible for your password and security answer. If you forget them and no security question is set, the account cannot be recovered.\n\n5. Changes and contact\nYou can stop using the app at any time; uninstalling removes all local data. Questions or suggestions: open an issue at github.com/MatthTorres/spendly.\n\nLast updated: December 2026.</string>
 
-    <string name="doc_sobre">ABOUT US — Spendly\n\nSpendly is an independent, open-source app to log daily expenses from your phone and leave the spreadsheet behind.\n\n• License: MIT (open source)\n• Source code: github.com/MatthTorres/spendly\n• No ads, no mandatory cloud accounts and no tracking.\n• Your data always on your phone, with optional backup to your GitHub.\n\nWhy does it exist? Because logging expenses should take seconds, not an afternoon at the computer.\n\nSuggestions or bugs? Open an issue on the GitHub repository and we will look into it.\n\nThanks for using Spendly 💚.</string>
+    <string name="doc_sobre">ABOUT US — Spendly\n\nSpendly is an independent, open-source app to log daily expenses from your phone and leave the spreadsheet behind.\n\n• License: MIT (open source)\n• Source code: github.com/MatthTorres/spendly\n• No ads, no mandatory cloud accounts and no tracking.\n• Your data always on your phone.\n\nWhy does it exist? Because logging expenses should take seconds, not an afternoon at the computer.\n\nSuggestions or bugs? Open an issue on the GitHub repository and we will look into it.\n\nThanks for using Spendly 💚.</string>
 
-    <string name="doc_guia">HOW TO ENABLE BACKUP (quick guide)\n\nStep 1 — Create a free account on github.com (if you do not have one yet).\n\nStep 2 — Create a private repository:\n 1. On github.com press the + button (top right) and choose New repository.\n 2. Type a name, for example: my-expenses.\n 3. Select Private and press Create repository.\n\nStep 3 — Create your access token:\n 1. On github.com go to your photo → Settings.\n 2. Side menu: Developer settings → Personal access tokens → Tokens (classic).\n 3. Press Generate new token (classic).\n 4. Give it a name (e.g. spendly), check the repo box and press Generate token.\n 5. Copy the token that starts with ghp_ (it is only shown once).\n\nStep 4 — Come back to this screen and paste the token into GitHub Token. In Repository type: your-user/my-expenses (the same name from Step 2).\n\nStep 5 — Press in order: Step 1 (test and save), then Step 2 (upload my data).\n\nDone: every expense you save will be copied to your private repository.</string>
 </resources>
 
 

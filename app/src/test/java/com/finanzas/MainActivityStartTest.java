@@ -47,8 +47,7 @@ public class MainActivityStartTest {
         assertNotNull("falta cbAceptaTerminos", activity.findViewById(R.id.cbAceptaTerminos));
         assertNotNull("falta btnCrearCuenta", activity.findViewById(R.id.btnCrearCuenta));
 
-        // Abrir el diálogo de sincronización (showPerfil) no aplica en login;
-        // validar además el formulario de gasto inflando su layout
+        // Validar además el formulario de gasto inflando su layout
         assertTrue(true);
     }
 }
