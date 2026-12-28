@@ -207,4 +207,130 @@ public class Csv {
         }
         return aciertos >= 2 ? res : null;
     }
+
+    // ---- Lectura de facturas (OCR) ----
+    private static final Pattern FECHA_DMY =
+            Pattern.compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})\\b");
+    private static final Pattern FECHA_ISO =
+            Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b");
+    private static final Pattern PATRON_SON = Pattern.compile("\\bson\\b");
+    private static final Pattern PATRON_ID =
+            Pattern.compile("\\bnit\\b|\\bcuit\\b|\\bdni\\b|\\bcif\\b|\\brfc\\b"
+                    + "|\\bresolucion\\b|\\breferencia\\b|\\bno\\.");
+
+    /** Línea con datos de identificación (NIT, factura No., resolución...). */
+    private static boolean esLineaId(String l) {
+        return PATRON_ID.matcher(l).find();
+    }
+
+    /** Token con decimales explícitos ("110,000.00" sí, "98.322.345" no). */
+    private static boolean conDecimales(String token) {
+        return token.matches(".*[.,]\\d{2}");
+    }
+
+    /** Número seguido de guión+dígito = dígito verificador de NIT/CUIT. */
+    private static boolean esIdEn(String linea, Matcher mat) {
+        int fin = mat.end();
+        return fin < linea.length() && linea.charAt(fin) == '-'
+                && fin + 1 < linea.length() && Character.isDigit(linea.charAt(fin + 1));
+    }
+
+    /** Mejor número de una línea: prefiere los que llevan decimales. */
+    private static Double maximoEnLinea(String linea) {
+        Double mejorDec = null;
+        Double mejorAny = null;
+        Matcher mat = NUMERO.matcher(linea);
+        while (mat.find()) {
+            if (esIdEn(linea, mat)) continue;
+            Double m = parseNumero(mat.group());
+            if (m == null || m <= 0) continue;
+            if (conDecimales(mat.group())) {
+                if (mejorDec == null || m > mejorDec) mejorDec = m;
+            } else if (mejorAny == null || m > mejorAny) {
+                mejorAny = m;
+            }
+        }
+        return mejorDec != null ? mejorDec : mejorAny;
+    }
+
+    /**
+     * Mejor candidato al total de una factura leída por OCR:
+     * 1) líneas con palabra clave (sin SUBTOTAL ni líneas de NIT/IDs);
+     * 2) números con decimales explícitos de todo el ticket;
+     * 3) cualquier número con separador de miles.
+     */
+    public static Double montoDeFactura(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return null;
+        String[] lineas = texto.split("\n");
+        Double porClave = null;
+        for (String linea : lineas) {
+            String l = normalizar(linea);
+            if (l.isEmpty() || esLineaId(l) || l.contains("subtotal")) continue;
+            boolean clave = l.contains("total") || l.contains("importe") || l.contains("a pagar")
+                    || l.contains("monto") || PATRON_SON.matcher(l).find();
+            if (!clave) continue;
+            Double m = maximoEnLinea(linea);
+            if (m != null) porClave = m; // la última palabra clave manda (el total va al final)
+        }
+        if (porClave != null) return porClave;
+        Double mejorDec = null;
+        for (String linea : lineas) {
+            if (esLineaId(normalizar(linea))) continue;
+            Matcher mat = NUMERO.matcher(linea);
+            while (mat.find()) {
+                if (!conDecimales(mat.group()) || esIdEn(linea, mat)) continue;
+                Double m = parseNumero(mat.group());
+                if (m != null && m > 0 && (mejorDec == null || m > mejorDec)) mejorDec = m;
+            }
+        }
+        if (mejorDec != null) return mejorDec;
+        Double mejor = null;
+        for (String linea : lineas) {
+            if (esLineaId(normalizar(linea))) continue;
+            Matcher mat = NUMERO.matcher(linea);
+            while (mat.find()) {
+                String token = mat.group();
+                if (!token.contains(".") && !token.contains(",")) continue;
+                if (esIdEn(linea, mat)) continue;
+                Double m = parseNumero(token);
+                if (m != null && m > 0 && (mejor == null || m > mejor)) mejor = m;
+            }
+        }
+        return mejor;
+    }
+
+    /**
+     * Primera fecha razonable del ticket. Si queda muy en el futuro (error
+     * típico de OCR en el año, ej: 2028 en vez de 2026), se conserva el
+     * día/mes con el año actual; si aun así sigue rara, se descarta.
+     */
+    public static Long fechaDeFactura(String texto) {
+        if (texto == null) return null;
+        long limite = System.currentTimeMillis() + 31L * 24 * 60 * 60 * 1000;
+        Matcher m1 = FECHA_DMY.matcher(texto);
+        while (m1.find()) {
+            int anio = Integer.parseInt(m1.group(3));
+            if (anio < 100) anio += 2000;
+            Long r = corregirFutura(armar(anio, Integer.parseInt(m1.group(2)),
+                    Integer.parseInt(m1.group(1))), limite);
+            if (r != null) return r;
+        }
+        Matcher m2 = FECHA_ISO.matcher(texto);
+        while (m2.find()) {
+            Long r = corregirFutura(armar(Integer.parseInt(m2.group(1)),
+                    Integer.parseInt(m2.group(2)), Integer.parseInt(m2.group(3))), limite);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private static Long corregirFutura(Long r, long limite) {
+        if (r == null) return null;
+        if (r <= limite) return r;
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(r);
+        c.set(Calendar.YEAR, Calendar.getInstance().get(Calendar.YEAR));
+        long corregida = c.getTimeInMillis();
+        return corregida <= limite ? corregida : null;
+    }
 }

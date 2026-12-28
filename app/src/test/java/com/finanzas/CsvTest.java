@@ -131,4 +131,66 @@ public class CsvTest {
     public void filaDeDatosNoEsEncabezado() {
         assertNull(Csv.detectarColumnas(new String[]{"25/12/2026", "Café", "12,50"}));
     }
+
+    // ---- Factura real (ticket Calzamoda reportado por el usuario) ----
+    private static final String TICKET = String.join("\n",
+            "CALZAMODA",
+            "MILTON ARLEY ORDOÑEZ URBANO",
+            "NIT.98.322.345-4",
+            "Calle 8 # 8-61 Centro - Fusagasuga",
+            "IVA. REGIMEN COMUN",
+            "ACT. ECONOMICA 4771 26/12/2026",
+            "FACTURA No.CA1 — 28661",
+            "CANTIDAD V/UNITARIO V/TOTAL",
+            "MAZIREY",
+            "1.00 55,000.00 55,000.00",
+            "MAZIREY",
+            "1.00 55,000.00 55,000.00",
+            "# de Referencias 2",
+            "BASE IVA",
+            "92,436.98 17,563.02",
+            "TOTAL FACTURA 110,000.00",
+            "Pago Con:",
+            "Efectivo $ 110,000",
+            "RESOLUCION 187640518811106",
+            "FECHA RESOLUCION 14/07/2023");
+
+    @Test
+    public void facturaTomaElTotalYNoElNit() {
+        assertEquals(110000.0, Csv.montoDeFactura(TICKET), 0.001);
+    }
+
+    @Test
+    public void facturaTotalEnLineaAparteSigueFuncionando() {
+        String texto = TICKET.replace("TOTAL FACTURA 110,000.00", "TOTAL FACTURA\n110,000.00");
+        assertEquals(110000.0, Csv.montoDeFactura(texto), 0.001);
+    }
+
+    @Test
+    public void facturaNoTomaElNitNiElNumeroDeFactura() {
+        assertNull(Csv.montoDeFactura("NIT.98.322.345-4\nFACTURA No.CA1 — 28661"));
+    }
+
+    @Test
+    public void facturaIgnoraSubtotalCuandoHayTotal() {
+        assertEquals(55000.0, Csv.montoDeFactura("SUBTOTAL 110,000.00\nTOTAL 55,000.00"), 0.001);
+    }
+
+    @Test
+    public void facturaLeeLaFechaDelTicket() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("26/12/2026", f.format(new java.util.Date(Csv.fechaDeFactura(TICKET))));
+    }
+
+    @Test
+    public void facturaFechaFuturaSeCorrigeAlAnioActual() {
+        Long r = Csv.fechaDeFactura("FACTURA 01/01/2099");
+        assertNotNull(r);
+        java.util.Calendar res = java.util.Calendar.getInstance();
+        res.setTimeInMillis(r);
+        assertEquals(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR),
+                res.get(java.util.Calendar.YEAR));
+        assertEquals(0, res.get(java.util.Calendar.MONTH));
+        assertEquals(1, res.get(java.util.Calendar.DAY_OF_MONTH));
+    }
 }

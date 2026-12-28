@@ -1346,8 +1346,8 @@ public class MainActivity extends Activity {
             toast(getString(R.string.msg_sin_datos));
             return;
         }
-        Double monto = extraerMonto(texto);
-        Long fechaMs = extraerFecha(texto);
+        Double monto = Csv.montoDeFactura(texto);
+        Long fechaMs = Csv.fechaDeFactura(texto);
         boolean ok = false;
         if (monto != null) {
             etMonto.setText(String.format(Locale.US, "%.2f", monto));
@@ -1363,79 +1363,6 @@ public class MainActivity extends Activity {
         } else {
             toast(getString(R.string.msg_sin_datos));
         }
-    }
-
-    private static final java.util.regex.Pattern PATRON_MONTO =
-            java.util.regex.Pattern.compile("\\d{1,3}(?:[.,\\s]\\d{3})+(?:[.,]\\d{2})?|\\d+(?:[.,]\\d{2})?");
-
-    private Double extraerMonto(String texto) {
-        String[] lineas = texto.split("\n");
-        // 1) líneas con palabras clave de total
-        for (String linea : lineas) {
-            String l = linea.toLowerCase(Locale.US);
-            if (l.contains("total") || l.contains("importe") || l.contains("a pagar")
-                    || l.contains("monto") || l.contains("son:")) {
-                Double m = ultimoMonto(linea);
-                if (m != null && m > 0) return m;
-            }
-        }
-        // 2) fallback: el monto con decimales más grande del ticket
-        Double mejor = null;
-        for (String linea : lineas) {
-            java.util.regex.Matcher mat = PATRON_MONTO.matcher(linea);
-            while (mat.find()) {
-                String token = mat.group();
-                if (!token.contains(".") && !token.contains(",")) continue;
-                Double m = parseNumero(token);
-                if (m != null && m >= 0.01 && (mejor == null || m > mejor)) mejor = m;
-            }
-        }
-        return mejor;
-    }
-
-    private Double ultimoMonto(String linea) {
-        Double ultimo = null;
-        java.util.regex.Matcher mat = PATRON_MONTO.matcher(linea);
-        while (mat.find()) {
-            Double m = parseNumero(mat.group());
-            if (m != null && m > 0) ultimo = m;
-        }
-        return ultimo;
-    }
-
-    private Double parseNumero(String s) {
-        return Csv.parseNumero(s);
-    }
-
-    private Long extraerFecha(String texto) {
-        java.util.regex.Matcher m1 = java.util.regex.Pattern
-                .compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})\\b")
-                .matcher(texto);
-        while (m1.find()) {
-            int dia = Integer.parseInt(m1.group(1));
-            int mes = Integer.parseInt(m1.group(2));
-            int anio = Integer.parseInt(m1.group(3));
-            if (anio < 100) anio += 2000;
-            Long r = fechaValida(anio, mes, dia);
-            if (r != null) return r;
-        }
-        java.util.regex.Matcher m2 = java.util.regex.Pattern
-                .compile("\\b(\\d{4})-(\\d{2})-(\\d{2})\\b")
-                .matcher(texto);
-        while (m2.find()) {
-            Long r = fechaValida(Integer.parseInt(m2.group(1)),
-                    Integer.parseInt(m2.group(2)), Integer.parseInt(m2.group(3)));
-            if (r != null) return r;
-        }
-        return null;
-    }
-
-    private Long fechaValida(int anio, int mes, int dia) {
-        if (anio < 2000 || anio > 2100 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
-        Calendar c = Calendar.getInstance();
-        c.clear();
-        c.set(anio, mes - 1, dia, 0, 0, 0);
-        return c.getTimeInMillis();
     }
 
     // ---- Exportar gastos a hoja de cálculo (CSV) ----
