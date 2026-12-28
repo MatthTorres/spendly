@@ -231,4 +231,59 @@ public class CsvTest {
                 + "Calle8 #8-61 Centro\nTienda Los Pinos S.A.S.\nTOTAL100,000.00";
         assertEquals("Tienda Los Pinos S.A.S.", Csv.lugarDeFactura(texto));
     }
+
+    // ---- Factura electrónica colombiana (Benavides, reportada por el usuario) ----
+    private static final String TICKET_ELECTRONICO = String.join("\n",
+            "BENAVIDES  AMAYA  S.A.S",
+            "N.I.T.900.823.4020-7",
+            "PUNTO DE VENTA: ANTONELLY #99",
+            "CR 77 # 27-84, Bogotá D.C.",
+            "FACTURA ELECTRONICA DE VENTA",
+            "N°99FV-4139",
+            "RECEPTOR:",
+            "Consumidor final",
+            "FECHA EMISION:28/12/2026   13:59",
+            "1 AN2370 UN.1 32.900 32.900 CHULETA VALDUNA",
+            "2 AN1390 UN.1 7.900 7.900 LIMONADA YERBABUENA",
+            "Total items:2",
+            "TOTAL     40.800",
+            "JC 8%      37.778       3.022",
+            "FORMA DE PAGO     CONTADO",
+            "MEDIO DE PAGO: Mastercard Cr40.800",
+            "PROVEEDOR: Toteat Colombia S.A.S -",
+            "NIT:901.438.900-3 - www.toteat.com.co",
+            "RESOLUCIÓN N°18764115281258",
+            "FECHA RESOLUCIÓN07/09/2026",
+            "FECHA VENCIMIENTO RESOLUCIÓN07/09/2028");
+
+    @Test
+    public void facturaElectronicaPuntoComoMiles() {
+        assertEquals(40800.0, Csv.montoDeFactura(TICKET_ELECTRONICO), 0.001);
+    }
+
+    @Test
+    public void facturaElectronicaNombreYFecha() {
+        assertEquals("BENAVIDES AMAYA S.A.S", Csv.lugarDeFactura(TICKET_ELECTRONICO));
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM/yyyy");
+        assertEquals("28/12/2026",
+                f.format(new java.util.Date(Csv.fechaDeFactura(TICKET_ELECTRONICO))));
+    }
+
+    @Test
+    public void facturaElectronicaNoTomaItemsNiPagado() {
+        String texto = TICKET_ELECTRONICO
+                + "\nFORMA DE PAGO CONTADO\nTOTAL PAGADO40.800\nTOTAL PENDIENTE0";
+        assertEquals(40800.0, Csv.montoDeFactura(texto), 0.001);
+    }
+
+    // ---- Dollar City: varios "total" en el mismo ticket ----
+    @Test
+    public void facturaConVariosTotalesGanaElMayor() {
+        String texto = "Dollarcity\nNIT.901.163.765-8\nCOMPROBANTE DE VENTA\n"
+                + "FECHA:26/12/2026\n1 ARTICULO1 16000.00 B\n"
+                + "TOTAL COP42000.00\nMASTERCARD COP2000.00\n"
+                + "SUBTOTAL COP35294.12\nTotal:2000.00";
+        assertEquals(42000.0, Csv.montoDeFactura(texto), 0.001);
+        assertEquals("Dollarcity", Csv.lugarDeFactura(texto));
+    }
 }

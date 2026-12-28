@@ -215,7 +215,7 @@ public class Csv {
             Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b");
     private static final Pattern PATRON_SON = Pattern.compile("\\bson\\b");
     private static final Pattern PATRON_ID =
-            Pattern.compile("\\bnit\\b|\\bcuit\\b|\\bdni\\b|\\bcif\\b|\\brfc\\b"
+            Pattern.compile("\\bnit|n\\.i\\.t|\\bcuit\\b|\\bdni\\b|\\bcif\\b|\\brfc\\b|\\brif\\b"
                     + "|\\bresolucion\\b|\\breferencia\\b|\\bno\\.");
     private static final Pattern PATRON_FECHA_MALA =
             Pattern.compile("resolucion|vencimiento|expira|caduc|validez");
@@ -258,7 +258,7 @@ public class Csv {
     /**
      * Fuerza de una línea como total:3 = total a pagar/factura/importe total;
      *2 = total común;1 = conteos o entregas (artículos, unidades, cambio,
-     * entregado...) que en facturas largas no son el total a pagar.
+     * pagado...) que en facturas largas no son el total a pagar.
      */
     private static int fuerzaTotal(String l) {
         if (l.contains("a pagar") || l.contains("total factura") || l.contains("importe total")
@@ -266,19 +266,11 @@ public class Csv {
                 || l.contains("a cancelar") || l.contains("saldo")) return 3;
         if (l.contains("articulo") || l.contains("unidad") || l.contains("cantidad")
                 || l.contains("cambio") || l.contains("entregado") || l.contains("recibido")
-                || l.contains("devuelta") || l.contains("referencia") || l.contains("item")) return 1;
+                || l.contains("devuelta") || l.contains("referencia") || l.contains("item")
+                || l.contains("pagado") || l.contains("abono") || l.contains("vuelto")) return 1;
         if (l.contains("total") || l.contains("importe") || l.contains("monto")
                 || PATRON_SON.matcher(l).find()) return 2;
         return 0;
-    }
-
-    /** ¿La línea tiene algún número con decimales explícitos? */
-    private static boolean tieneDecimal(String linea) {
-        Matcher mat = NUMERO.matcher(linea);
-        while (mat.find()) {
-            if (conDecimales(mat.group()) && !esIdEn(linea, mat)) return true;
-        }
-        return false;
     }
 
     /**
@@ -292,7 +284,6 @@ public class Csv {
         String[] lineas = texto.split("\n");
         Double porClave = null;
         int mejorFuerza = 0;
-        boolean mejorDec = false;
         for (String linea : lineas) {
             String l = normalizar(linea);
             if (l.isEmpty() || esLineaId(l) || l.contains("subtotal")) continue;
@@ -300,10 +291,10 @@ public class Csv {
             if (f == 0) continue;
             Double m = maximoEnLinea(linea);
             if (m == null) continue;
-            boolean dec = tieneDecimal(linea);
-            if (f > mejorFuerza || (f == mejorFuerza && (!mejorDec || dec))) {
+            // con la misma fuerza gana el mayor (evita que "Total:2000" le
+            // quite el lugar a "TOTAL42000" de otra línea del mismo ticket)
+            if (f > mejorFuerza || (f == mejorFuerza && m > porClave)) {
                 mejorFuerza = f;
-                mejorDec = dec;
                 porClave = m;
             }
         }
