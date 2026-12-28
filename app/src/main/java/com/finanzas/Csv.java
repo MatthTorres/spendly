@@ -217,6 +217,8 @@ public class Csv {
     private static final Pattern PATRON_ID =
             Pattern.compile("\\bnit\\b|\\bcuit\\b|\\bdni\\b|\\bcif\\b|\\brfc\\b"
                     + "|\\bresolucion\\b|\\breferencia\\b|\\bno\\.");
+    private static final Pattern PATRON_FECHA_MALA =
+            Pattern.compile("resolucion|vencimiento|expira|caduc|validez");
 
     /** Línea con datos de identificación (NIT, factura No., resolución...). */
     private static boolean esLineaId(String l) {
@@ -254,6 +256,32 @@ public class Csv {
     }
 
     /**
+     * Fuerza de una línea como total:3 = total a pagar/factura/importe total;
+     *2 = total común;1 = conteos o entregas (artículos, unidades, cambio,
+     * entregado...) que en facturas largas no son el total a pagar.
+     */
+    private static int fuerzaTotal(String l) {
+        if (l.contains("a pagar") || l.contains("total factura") || l.contains("importe total")
+                || l.contains("total general") || l.contains("gran total")
+                || l.contains("a cancelar") || l.contains("saldo")) return 3;
+        if (l.contains("articulo") || l.contains("unidad") || l.contains("cantidad")
+                || l.contains("cambio") || l.contains("entregado") || l.contains("recibido")
+                || l.contains("devuelta") || l.contains("referencia") || l.contains("item")) return 1;
+        if (l.contains("total") || l.contains("importe") || l.contains("monto")
+                || PATRON_SON.matcher(l).find()) return 2;
+        return 0;
+    }
+
+    /** ¿La línea tiene algún número con decimales explícitos? */
+    private static boolean tieneDecimal(String linea) {
+        Matcher mat = NUMERO.matcher(linea);
+        while (mat.find()) {
+            if (conDecimales(mat.group()) && !esIdEn(linea, mat)) return true;
+        }
+        return false;
+    }
+
+    /**
      * Mejor candidato al total de una factura leída por OCR:
      * 1) líneas con palabra clave (sin SUBTOTAL ni líneas de NIT/IDs);
      * 2) números con decimales explícitos de todo el ticket;
@@ -263,27 +291,34 @@ public class Csv {
         if (texto == null || texto.trim().isEmpty()) return null;
         String[] lineas = texto.split("\n");
         Double porClave = null;
+        int mejorFuerza = 0;
+        boolean mejorDec = false;
         for (String linea : lineas) {
             String l = normalizar(linea);
             if (l.isEmpty() || esLineaId(l) || l.contains("subtotal")) continue;
-            boolean clave = l.contains("total") || l.contains("importe") || l.contains("a pagar")
-                    || l.contains("monto") || PATRON_SON.matcher(l).find();
-            if (!clave) continue;
+            int f = fuerzaTotal(l);
+            if (f == 0) continue;
             Double m = maximoEnLinea(linea);
-            if (m != null) porClave = m; // la última palabra clave manda (el total va al final)
+            if (m == null) continue;
+            boolean dec = tieneDecimal(linea);
+            if (f > mejorFuerza || (f == mejorFuerza && (!mejorDec || dec))) {
+                mejorFuerza = f;
+                mejorDec = dec;
+                porClave = m;
+            }
         }
-        if (porClave != null) return porClave;
-        Double mejorDec = null;
+        if (mejorFuerza >= 2 && porClave != null) return porClave;
+        Double mejorDecimal = null;
         for (String linea : lineas) {
             if (esLineaId(normalizar(linea))) continue;
             Matcher mat = NUMERO.matcher(linea);
             while (mat.find()) {
                 if (!conDecimales(mat.group()) || esIdEn(linea, mat)) continue;
                 Double m = parseNumero(mat.group());
-                if (m != null && m > 0 && (mejorDec == null || m > mejorDec)) mejorDec = m;
+                if (m != null && m > 0 && (mejorDecimal == null || m > mejorDecimal)) mejorDecimal = m;
             }
         }
-        if (mejorDec != null) return mejorDec;
+        if (mejorDecimal != null) return mejorDecimal;
         Double mejor = null;
         for (String linea : lineas) {
             if (esLineaId(normalizar(linea))) continue;
@@ -307,19 +342,22 @@ public class Csv {
     public static Long fechaDeFactura(String texto) {
         if (texto == null) return null;
         long limite = System.currentTimeMillis() + 31L * 24 * 60 * 60 * 1000;
-        Matcher m1 = FECHA_DMY.matcher(texto);
-        while (m1.find()) {
-            int anio = Integer.parseInt(m1.group(3));
-            if (anio < 100) anio += 2000;
-            Long r = corregirFutura(armar(anio, Integer.parseInt(m1.group(2)),
-                    Integer.parseInt(m1.group(1))), limite);
-            if (r != null) return r;
-        }
-        Matcher m2 = FECHA_ISO.matcher(texto);
-        while (m2.find()) {
-            Long r = corregirFutura(armar(Integer.parseInt(m2.group(1)),
-                    Integer.parseInt(m2.group(2)), Integer.parseInt(m2.group(3))), limite);
-            if (r != null) return r;
+        for (String linea : texto.split("\n")) {
+            if (PATRON_FECHA_MALA.matcher(normalizar(linea)).find()) continue;
+            Matcher m1 = FECHA_DMY.matcher(linea);
+            while (m1.find()) {
+                int anio = Integer.parseInt(m1.group(3));
+                if (anio < 100) anio += 2000;
+                Long r = corregirFutura(armar(anio, Integer.parseInt(m1.group(2)),
+                        Integer.parseInt(m1.group(1))), limite);
+                if (r != null) return r;
+            }
+            Matcher m2 = FECHA_ISO.matcher(linea);
+            while (m2.find()) {
+                Long r = corregirFutura(armar(Integer.parseInt(m2.group(1)),
+                        Integer.parseInt(m2.group(2)), Integer.parseInt(m2.group(3))), limite);
+                if (r != null) return r;
+            }
         }
         return null;
     }

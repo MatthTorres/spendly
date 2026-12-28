@@ -193,4 +193,30 @@ public class CsvTest {
         assertEquals(0, res.get(java.util.Calendar.MONTH));
         assertEquals(1, res.get(java.util.Calendar.DAY_OF_MONTH));
     }
+
+    @Test
+    public void facturaLargaNoConfundeConteoDeArticulosConElTotal() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= 60; i++) {
+            sb.append("ITEM ").append(i).append(" 1.00 15,000.00 15,000.00\n");
+        }
+        sb.append("TOTAL A PAGAR 1,071,000.00\n");
+        sb.append("TOTAL ARTICULOS 60");
+        assertEquals(1071000.0, Csv.montoDeFactura(sb.toString()), 0.001);
+    }
+
+    @Test
+    public void facturaNoTomaElCambioNiElPagoComoTotal() {
+        assertEquals(110000.0,
+                Csv.montoDeFactura("TOTAL 110,000.00\nPAGO CON 200,000.00\nTOTAL CAMBIO 90,000.00"),
+                0.001);
+    }
+
+    @Test
+    public void facturaIgnoraFechasDeVencimientoYResolucion() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM/yyyy");
+        String texto = "FECHA VENCIMIENTO 15/01/2027\nEMISION 26/12/2026\nRESOLUCION 14/07/2023";
+        assertEquals("26/12/2026",
+                f.format(new java.util.Date(Csv.fechaDeFactura(texto))));
+    }
 }
