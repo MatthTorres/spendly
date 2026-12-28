@@ -1358,6 +1358,12 @@ public class MainActivity extends Activity {
             etFecha.setText(fmtFecha(fechaMs));
             ok = true;
         }
+        String lugar = Csv.lugarDeFactura(texto);
+        if (lugar != null && etNombreDescripcion != null
+                && etNombreDescripcion.getText().toString().trim().isEmpty()) {
+            etNombreDescripcion.setText(lugar);
+            ok = true;
+        }
         if (ok) {
             toast(getString(R.string.msg_datos_leidos));
         } else {

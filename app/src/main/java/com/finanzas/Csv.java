@@ -371,4 +371,43 @@ public class Csv {
         long corregida = c.getTimeInMillis();
         return corregida <= limite ? corregida : null;
     }
+
+    private static final Pattern PATRON_CABECERA = Pattern.compile(
+            "^(factura|boleta|ticket|nota|remision|comprobante|electronica|venta|caja"
+                    + "|vendedor|atendio|cliente|direccion|telefono|domicilio|sucursal"
+                    + "|resolucion|regimen|act|iva|base|pago|efectivo|tarjeta|cambio"
+                    + "|total|subtotal|cantidad|unitario|detalle|item|articulo|precio"
+                    + "|fecha|hora|referencia|codigo|barras|gracias|bienvenido|nit|ruc"
+                    + "|cuit|orden|pedido|mesa|turno|transaccion|cajero|operador|usuario"
+                    + "|www|http|tel|celular|fono)\\b");
+    private static final Pattern PATRON_DIRECCION = Pattern.compile(
+            "^(calle|carrera|avenida|av|cll|kr|diag|transversal|via|km|manzana"
+                    + "|barrio|colonia|municipio|ciudad|estado|pais)\\b|#");
+
+    /**
+     * Nombre del lugar (comercio) en el encabezado de la factura: la primera
+     * línea con letras que no sea cabecera, dirección, NIT ni número de factura.
+     */
+    public static String lugarDeFactura(String texto) {
+        if (texto == null) return null;
+        String[] lineas = texto.split("\n");
+        int hasta = Math.min(lineas.length, 20);
+        for (int i = 0; i < hasta; i++) {
+            String crudo = lineas[i].trim().replaceAll("\\s+", " ");
+            if (crudo.isEmpty() || crudo.length() > 60) continue;
+            String l = normalizar(crudo);
+            if (esLineaId(l)) continue;
+            if (PATRON_CABECERA.matcher(l).find()) continue;
+            if (PATRON_DIRECCION.matcher(l).find()) continue;
+            int letras = 0;
+            int total = 0;
+            for (char c : crudo.toCharArray()) {
+                if (Character.isLetter(c)) letras++;
+                if (!Character.isWhitespace(c)) total++;
+            }
+            if (letras < 4 || total == 0 || letras * 2 < total) continue;
+            return crudo;
+        }
+        return null;
+    }
 }

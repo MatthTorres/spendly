@@ -219,4 +219,16 @@ public class CsvTest {
         assertEquals("26/12/2026",
                 f.format(new java.util.Date(Csv.fechaDeFactura(texto))));
     }
+
+    @Test
+    public void facturaTomaElNombreDelLugar() {
+        assertEquals("CALZAMODA", Csv.lugarDeFactura(TICKET));
+    }
+
+    @Test
+    public void facturaSaltaCabecerasDireccionesEIdentificacion() {
+        String texto = "FACTURA ELECTRÓNICA VENTA\nNIT98.322.345-4\n"
+                + "Calle8 #8-61 Centro\nTienda Los Pinos S.A.S.\nTOTAL100,000.00";
+        assertEquals("Tienda Los Pinos S.A.S.", Csv.lugarDeFactura(texto));
+    }
 }
