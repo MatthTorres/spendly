@@ -1,11 +1,9 @@
 @echo off
-"C:\Program Files\GitHub CLI\gh.exe" release create v3.4.0 "C:\Users\juanc\FinanzasApp\app\build\outputs\apk\release\app-release.apk" --repo MatthTorres/spendly --draft --title "v3.4.0 - Importar gastos desde tu hoja de calculo" --notes "Nueva funcion: importa gastos existentes desde Excel o Google Sheets.
+"C:\Program Files\GitHub CLI\gh.exe" release create v3.4.1 "C:\Users\juanc\FinanzasApp\app\build\outputs\apk\release\app-release.apk" --repo MatthTorres/spendly --draft --title "v3.4.1 - OCR: lee el total real, no el NIT" --notes "Correccion del lector OCR de facturas reportada con una factura real (Calzamoda).
 
-- Boton Importar hoja de calculo en la lista de gastos (elige un CSV desde el selector de archivos del sistema).
-- Deteccion automatica de columnas por encabezados en espanol, ingles y portugues: fecha, hora, nombre, tipo y monto.
-- Dialogo de mapeo con 5 selectores para corregir cualquier columna antes de importar (la de monto es obligatoria).
-- Compatible con el CSV que exporta la app y con hojas propias: separador ; , o tabulador, codificacion UTF-8 o Windows-1252, montos 1.234,56 / 1,234.56 / $12.50, fechas dd/mm/aaaa o aaaa-mm-dd.
-- Salta la fila TOTAL, las filas vacias y las invalidas; los tipos nuevos se agregan a tus chips.
-- No duplica: si importas el mismo archivo otra vez, lo detecta y lo informa.
-- 16 pruebas unitarias nuevas para el lector CSV (22 en total)." > C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
-"C:\Program Files\GitHub CLI\gh.exe" release edit v3.4.0 --repo MatthTorres/spendly --draft=false >> C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
+- Antes tomaba el NIT (98.322.345-4) como monto; ahora excluye lineas de identificacion: NIT, CUIT, DNI, CIF, RFC, resolucion, referencias y factura No., ademas de numeros con digito verificador (ej. 98.322.345-4).
+- Se excluye SUBTOTAL de las palabras clave (contiene total) y el total va al final.
+- Nuevo orden de prioridad: lineas con palabra clave (total/importe/a pagar) > numeros con decimales explicitos (110,000.00) > cualquier numero con separador de miles.
+- Fecha: si el anio sale muy en el futuro (error tipico de OCR: 2028 en vez de 2026) se conserva dia/mes con el anio actual.
+-6 pruebas unitarias nuevas con el texto de la factura real (28 en total)." > C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
+"C:\Program Files\GitHub CLI\gh.exe" release edit v3.4.1 --repo MatthTorres/spendly --draft=false >> C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
