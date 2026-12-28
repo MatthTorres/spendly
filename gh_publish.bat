@@ -1,9 +1,10 @@
 @echo off
-"C:\Program Files\GitHub CLI\gh.exe" release create v3.4.2 "C:\Users\juanc\FinanzasApp\app\build\outputs\apk\release\app-release.apk" --repo MatthTorres/spendly --draft --title "v3.4.2 - OCR preparado para facturas largas" --notes "Endurecimiento del lector OCR para todo tipo de facturas, incluidas las largas (electronicas y tickets con muchos items).
+"C:\Program Files\GitHub CLI\gh.exe" release create v3.5.0 "C:\Users\juanc\FinanzasApp\app\build\outputs\apk\release\app-release.apk" --repo MatthTorres/spendly --draft --title "v3.5.0 - El OCR toma el nombre del lugar" --notes "Al tomar la foto de la factura, la app ahora tambien lee el nombre del comercio y lo pone en el campo Nombre o descripcion del gasto (solo si esta vacio).
 
-- Ranking de fuerza para elegir el total: total a pagar / total factura / importe total / gran total ganan sobre total comun; conteos y entregas (TOTAL ARTICULOS, unidades, CAMBIO, ENTREGADO, RECIBIDO) nunca se toman como el total.
-- En facturas de60+ items el conteo de articulos ya no puede ganarle al total a pagar.
-- Los numeros con digito verificador (NIT/CUIT) y las lineas de identificacion siguen excluidos.
-- Fechas: se ignoran las de lineas de resolucion, vencimiento, expira, caducidad o validez; se queda con la fecha de emision.
--31 pruebas unitarias en total, con casos de factura larga, cambio y fechas multiples." > C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
-"C:\Program Files\GitHub CLI\gh.exe" release edit v3.4.2 --repo MatthTorres/spendly --draft=false >> C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
+- Toma la primera linea con letras del encabezado del ticket (el logo): CALZAMODA, Tienda Los Pinos, etc.
+- Salta cabeceras: FACTURA/BOLETA/TICKET/NOTA, pagos, totales, cantidades, articulos, items, fechas, NIT/RUC/CUIT, resoluciones, redes y paginas web.
+- Salta direcciones: calles, avenidas, carreras, colonias, barrios y lineas con #.
+- Requiere al menos4 letras y que las letras dominen la linea para no capturar numeros ni NIT.
+- Si ya escribiste un nombre a mano, no lo sobreescribe.
+-33 pruebas unitarias en total." > C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
+"C:\Program Files\GitHub CLI\gh.exe" release edit v3.5.0 --repo MatthTorres/spendly --draft=false >> C:\Users\juanc\FinanzasApp\gh_upload.log 2>&1
