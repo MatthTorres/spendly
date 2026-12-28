@@ -129,6 +129,7 @@
     <string name="btn_eliminar">Delete</string>
     <string name="btn_cancelar">Cancel</string>
     <string name="dlg_nuevo_tipo">New expense type</string>
+    <string name="dlg_elegir_tipo">Choose the expense type</string>
     <string name="btn_agregar">Add</string>
 
     <!-- ===== Cuenta ===== -->

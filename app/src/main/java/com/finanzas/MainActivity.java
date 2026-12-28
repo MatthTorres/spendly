@@ -1249,6 +1249,7 @@ public class MainActivity extends Activity {
                 mostrarFotoFormulario(fotoUri);
                 toast(getString(R.string.msg_foto_lista));
                 leerDatosFactura(fotoUri);
+                dialogoTipoTrasFoto();
             } else {
                 borrarArchivoFoto(fotoUriPendiente);
             }
@@ -1303,6 +1304,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Tras tomar la foto, deja elegir el tipo de gasto (servicios, comida...). */
+    private void dialogoTipoTrasFoto() {
+        if (etMonto == null) return; // la pantalla de añadir no está abierta
+        final List<String> tipos = Store.getTipos();
+        if (tipos.isEmpty()) return;
+        final String[] arr = tipos.toArray(new String[0]);
+        int sel = tipos.indexOf(tipoSeleccionado);
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.dlg_elegir_tipo))
+                .setSingleChoiceItems(arr, sel < 0 ? 0 : sel, new DialogInterface.OnClickListener() {
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        tipoSeleccionado = tipos.get(which);
+                        dibujarTipos();
+                        d.dismiss();
+                    }
+                })
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
+                .show();
+    }
+
     // ---- Lectura de la factura (OCR en el dispositivo) ----
     private void leerDatosFactura(final String uriStr) {
         toast(getString(R.string.msg_leyendo));
@@ -1346,6 +1367,7 @@ public class MainActivity extends Activity {
             toast(getString(R.string.msg_sin_datos));
             return;
         }
+        if (etMonto == null || etFecha == null) return; // pantalla no abierta
         Double monto = Csv.montoDeFactura(texto);
         Long fechaMs = Csv.fechaDeFactura(texto);
         boolean ok = false;

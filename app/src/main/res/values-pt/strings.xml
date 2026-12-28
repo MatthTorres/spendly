@@ -129,6 +129,7 @@
     <string name="btn_eliminar">Excluir</string>
     <string name="btn_cancelar">Cancelar</string>
     <string name="dlg_nuevo_tipo">Novo tipo de gasto</string>
+    <string name="dlg_elegir_tipo">Escolha o tipo de gasto</string>
     <string name="btn_agregar">Adicionar</string>
 
     <!-- ===== Cuenta ===== -->
