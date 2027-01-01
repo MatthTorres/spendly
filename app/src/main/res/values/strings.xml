@@ -130,6 +130,14 @@
     <string name="btn_cancelar">Cancelar</string>
     <string name="dlg_nuevo_tipo">Nuevo tipo de gasto</string>
     <string name="dlg_elegir_tipo">Elige el tipo de gasto</string>
+    <string name="dlg_fuente_foto_t">Foto de la factura</string>
+    <string name="btn_cargar_foto">🖼 Cargar de la galería</string>
+    <string name="dlg_ilegible_t">Foto ilegible</string>
+    <string name="msg_ilegible_borrosa">La foto parece borrosa y no se pudo leer. Toma otra, cárgala de nuevo o escribe los datos a mano.</string>
+    <string name="msg_ilegible">No se pudo leer la foto. Toma otra, cárgala de nuevo o escribe los datos a mano.</string>
+    <string name="btn_tomar_otra">Tomar otra foto</string>
+    <string name="btn_cargar_otra">Cargar otra</string>
+    <string name="btn_manual">Escribir a mano</string>
     <string name="btn_agregar">Agregar</string>
 
     <!-- ===== Cuenta ===== -->

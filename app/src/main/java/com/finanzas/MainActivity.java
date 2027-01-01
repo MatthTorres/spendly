@@ -548,7 +548,7 @@ public class MainActivity extends Activity {
         btnQuitarFoto.setVisibility(View.GONE);
         Button btnTomarFoto = (Button) findViewById(R.id.btnTomarFoto);
         btnTomarFoto.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { tomarFoto(); }
+            public void onClick(View v) { dialogoFuenteFoto(); }
         });
         imgFoto.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { if (fotoUri != null) verFoto(fotoUri); }
@@ -1204,8 +1204,147 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    /** Elige entre tomar la foto con la cámara o cargarla de la galería. */
+    private void dialogoFuenteFoto() {
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.dlg_fuente_foto_t))
+                .setItems(new String[]{
+                        getString(R.string.btn_tomar_foto),
+                        getString(R.string.btn_cargar_foto)},
+                        new DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) tomarFoto();
+                                else cargarFotoGaleria();
+                            }
+                        })
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
+                .show();
+    }
+
+    private void cargarFotoGaleria() {
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+            fotoPendientePermiso = true;
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1004);
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            startActivityForResult(i, REQ_GALERIA);
+        } catch (Exception e) {
+            toast(getString(R.string.msg_import_error));
+        }
+    }
+
+    /** Copia la imagen elegida a Pictures/Spendly para que la URL sea permanente. */
+    private Uri copiarAMediaStore(Uri origen) {
+        try {
+            ContentValues valores = new ContentValues();
+            valores.put(MediaStore.Images.Media.DISPLAY_NAME, "factura_" + System.currentTimeMillis() + ".jpg");
+            valores.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= 29) {
+                valores.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Spendly");
+            }
+            Uri destino = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores);
+            if (destino == null) return null;
+            java.io.InputStream is = getContentResolver().openInputStream(origen);
+            java.io.OutputStream os = getContentResolver().openOutputStream(destino);
+            if (is == null || os == null) return null;
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+            is.close();
+            os.close();
+            return destino;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Foto lista (cámara o galería): adjuntar, previsualizar, OCR y elegir tipo. */
+    private void fotoLista(Uri uri) {
+        String vieja = fotoUri;
+        fotoUri = uri.toString();
+        if (vieja != null && !vieja.equals(fotoUri)) borrarArchivoFoto(vieja);
+        mostrarFotoFormulario(fotoUri);
+        toast(getString(R.string.msg_foto_lista));
+        leerDatosFactura(fotoUri);
+        dialogoTipoTrasFoto();
+    }
+
+    /** La foto no se pudo leer: sugiere repetirla (cámara/galería) o escribir a mano. */
+    private void dialogoIlegible(double nitidez) {
+        if (etMonto == null) return;
+        boolean borrosa = nitidez < 80;
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.dlg_ilegible_t))
+                .setMessage(getString(borrosa ? R.string.msg_ilegible_borrosa : R.string.msg_ilegible))
+                .setItems(new String[]{
+                        getString(R.string.btn_tomar_otra),
+                        getString(R.string.btn_cargar_otra),
+                        getString(R.string.btn_manual)},
+                        new DialogInterface.OnClickListener() {
+                            public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) tomarFoto();
+                                else if (which == 1) cargarFotoGaleria();
+                            }
+                        })
+                .setNegativeButton(getString(R.string.btn_cancelar), null)
+                .show();
+    }
+
+    /** Nitidez = varianza del laplaciano (baja = foto borrosa). */
+    private double nitidezDeUri(String uriStr) {
+        try {
+            Uri uri = Uri.parse(uriStr);
+            BitmapFactory.Options op = new BitmapFactory.Options();
+            op.inJustDecodeBounds = true;
+            InputStream is1 = getContentResolver().openInputStream(uri);
+            BitmapFactory.decodeStream(is1, null, op);
+            if (is1 != null) is1.close();
+            int esc = 1;
+            while (op.outWidth / esc / 2 >= 512 && op.outHeight / esc / 2 >= 512) esc *= 2;
+            BitmapFactory.Options op2 = new BitmapFactory.Options();
+            op2.inSampleSize = esc;
+            InputStream is2 = getContentResolver().openInputStream(uri);
+            Bitmap pequena = BitmapFactory.decodeStream(is2, null, op2);
+            if (is2 != null) is2.close();
+            if (pequena == null) return 1000;
+            int sw = pequena.getWidth();
+            int sh = pequena.getHeight();
+            int[] pix = new int[sw * sh];
+            pequena.getPixels(pix, 0, sw, 0, 0, sw, sh);
+            double[] g = new double[pix.length];
+            for (int i = 0; i < pix.length; i++) {
+                int c = pix[i];
+                g[i] = 0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+            }
+            double suma = 0;
+            double suma2 = 0;
+            int n = 0;
+            for (int y = 1; y < sh - 1; y++) {
+                for (int x = 1; x < sw - 1; x++) {
+                    int i = y * sw + x;
+                    double l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - sw] - g[i + sw];
+                    suma += l;
+                    suma2 += l * l;
+                    n++;
+                }
+            }
+            if (n == 0) return 1000;
+            double media = suma / n;
+            return suma2 / n - media * media;
+        } catch (Exception e) {
+            return 1000;
+        }
+    }
+
     // ---- Fotos de facturas ----
     private static final int REQ_FOTO = 1010;
+    private static final int REQ_GALERIA = 1011;
     private static final int REQ_IMPORT = 1020;
 
     private void tomarFoto() {
@@ -1243,17 +1382,21 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_FOTO && fotoUriPendiente != null) {
             if (resultCode == RESULT_OK) {
-                String vieja = fotoUri;
-                fotoUri = fotoUriPendiente;
-                if (vieja != null && !vieja.equals(fotoUri)) borrarArchivoFoto(vieja);
-                mostrarFotoFormulario(fotoUri);
-                toast(getString(R.string.msg_foto_lista));
-                leerDatosFactura(fotoUri);
-                dialogoTipoTrasFoto();
+                Uri u = Uri.parse(fotoUriPendiente);
+                fotoUriPendiente = null;
+                fotoLista(u);
             } else {
                 borrarArchivoFoto(fotoUriPendiente);
+                fotoUriPendiente = null;
             }
-            fotoUriPendiente = null;
+        } else if (requestCode == REQ_GALERIA && resultCode == RESULT_OK
+                && data != null && data.getData() != null) {
+            Uri destino = copiarAMediaStore(data.getData());
+            if (destino == null) {
+                toast(getString(R.string.msg_import_error));
+            } else {
+                fotoLista(destino);
+            }
         } else if (requestCode == REQ_IMPORT && resultCode == RESULT_OK
                 && data != null && data.getData() != null) {
             leerArchivoImport(data.getData());
@@ -1329,15 +1472,19 @@ public class MainActivity extends Activity {
         toast(getString(R.string.msg_leyendo));
         new Thread(new Runnable() {
             public void run() {
+                final double[] nitidez = {1000};
                 try {
                     InputImage imagen = InputImage.fromFilePath(MainActivity.this, Uri.parse(uriStr));
+                    nitidez[0] = nitidezDeUri(uriStr);
                     TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                             .process(imagen)
                             .addOnSuccessListener(new OnSuccessListener<Text>() {
                                 public void onSuccess(final Text resultado) {
                                     runOnUiThread(new Runnable() {
                                         public void run() {
-                                            aplicarDatosFactura(resultado.getText());
+                                            if (!aplicarDatosFactura(resultado.getText())) {
+                                                dialogoIlegible(nitidez[0]);
+                                            }
                                         }
                                     });
                                 }
@@ -1346,7 +1493,7 @@ public class MainActivity extends Activity {
                                 public void onFailure(Exception e) {
                                     runOnUiThread(new Runnable() {
                                         public void run() {
-                                            toast(getString(R.string.msg_ocr_fallo));
+                                            dialogoIlegible(nitidez[0]);
                                         }
                                     });
                                 }
@@ -1354,7 +1501,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            toast(getString(R.string.msg_ocr_fallo));
+                            dialogoIlegible(nitidez[0]);
                         }
                     });
                 }
@@ -1362,12 +1509,10 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void aplicarDatosFactura(String texto) {
-        if (texto == null || texto.trim().isEmpty()) {
-            toast(getString(R.string.msg_sin_datos));
-            return;
-        }
-        if (etMonto == null || etFecha == null) return; // pantalla no abierta
+    /** Rellena monto/fecha/nombre desde el texto OCR. Devuelve si leyó algo. */
+    private boolean aplicarDatosFactura(String texto) {
+        if (texto == null || texto.trim().isEmpty()) return false;
+        if (etMonto == null || etFecha == null) return false; // pantalla no abierta
         Double monto = Csv.montoDeFactura(texto);
         Long fechaMs = Csv.fechaDeFactura(texto);
         boolean ok = false;
@@ -1388,9 +1533,8 @@ public class MainActivity extends Activity {
         }
         if (ok) {
             toast(getString(R.string.msg_datos_leidos));
-        } else {
-            toast(getString(R.string.msg_sin_datos));
         }
+        return ok;
     }
 
     // ---- Exportar gastos a hoja de cálculo (CSV) ----
@@ -1838,6 +1982,13 @@ public class MainActivity extends Activity {
         } else if (requestCode == 1003) {
             if (concedido && fotoPendientePermiso) {
                 tomarFoto();
+            } else if (!concedido) {
+                toast(getString(R.string.msg_sin_permiso_alm));
+            }
+            fotoPendientePermiso = false;
+        } else if (requestCode == 1004) {
+            if (concedido && fotoPendientePermiso) {
+                cargarFotoGaleria();
             } else if (!concedido) {
                 toast(getString(R.string.msg_sin_permiso_alm));
             }

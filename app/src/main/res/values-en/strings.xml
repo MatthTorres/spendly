@@ -130,6 +130,14 @@
     <string name="btn_cancelar">Cancel</string>
     <string name="dlg_nuevo_tipo">New expense type</string>
     <string name="dlg_elegir_tipo">Choose the expense type</string>
+    <string name="dlg_fuente_foto_t">Receipt photo</string>
+    <string name="btn_cargar_foto">🖼 Choose from gallery</string>
+    <string name="dlg_ilegible_t">Unreadable photo</string>
+    <string name="msg_ilegible_borrosa">The photo looks blurry and could not be read. Retake it, choose another or enter the details manually.</string>
+    <string name="msg_ilegible">The photo could not be read. Retake it, choose another or enter the details manually.</string>
+    <string name="btn_tomar_otra">Retake photo</string>
+    <string name="btn_cargar_otra">Choose another</string>
+    <string name="btn_manual">Enter manually</string>
     <string name="btn_agregar">Add</string>
 
     <!-- ===== Cuenta ===== -->

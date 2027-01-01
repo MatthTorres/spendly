@@ -286,4 +286,22 @@ public class CsvTest {
         assertEquals(42000.0, Csv.montoDeFactura(texto), 0.001);
         assertEquals("Dollarcity", Csv.lugarDeFactura(texto));
     }
+
+    @Test
+    public void facturaNombreAntesDelNitPegado() {
+        assertEquals("D1 SAS", Csv.lugarDeFactura(
+                "D1 SAS NIT900275952-1 Gran contribuyente y Agente\nCL108A02 SILVANIA\nTOTAL30,910"));
+    }
+
+    @Test
+    public void facturaFechaSinEspacioAntesDeLaHora() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM/yyyy");
+        String texto = "Fecha de Emisión:26/12/202613:05:55\nTOTAL A PAGAR: $173.000,00";
+        assertEquals("26/12/2026", f.format(new java.util.Date(Csv.fechaDeFactura(texto))));
+    }
+
+    @Test
+    public void facturaIgnoraFechasDeVigencia() {
+        assertNull(Csv.fechaDeFactura("Desde:2026-01-15 Hasta:2028-01-15"));
+    }
 }

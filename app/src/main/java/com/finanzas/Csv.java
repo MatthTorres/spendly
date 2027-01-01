@@ -210,15 +210,17 @@ public class Csv {
 
     // ---- Lectura de facturas (OCR) ----
     private static final Pattern FECHA_DMY =
-            Pattern.compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})\\b");
+            Pattern.compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{2,4})");
     private static final Pattern FECHA_ISO =
-            Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b");
+            Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})");
     private static final Pattern PATRON_SON = Pattern.compile("\\bson\\b");
     private static final Pattern PATRON_ID =
             Pattern.compile("\\bnit|n\\.i\\.t|\\bcuit\\b|\\bdni\\b|\\bcif\\b|\\brfc\\b|\\brif\\b"
                     + "|\\bresolucion\\b|\\breferencia\\b|\\bno\\.");
     private static final Pattern PATRON_FECHA_MALA =
-            Pattern.compile("resolucion|vencimiento|expira|caduc|validez");
+            Pattern.compile("resolucion|vencimiento|expira|caduc|validez|hasta|desde|vigencia|vence");
+    private static final Pattern PATRON_NIT_EN_LINEA =
+            Pattern.compile("\\bnit|n\\.i\\.t", Pattern.CASE_INSENSITIVE);
 
     /** Línea con datos de identificación (NIT, factura No., resolución...). */
     private static boolean esLineaId(String l) {
@@ -385,6 +387,17 @@ public class Csv {
         int hasta = Math.min(lineas.length, 20);
         for (int i = 0; i < hasta; i++) {
             String crudo = lineas[i].trim().replaceAll("\\s+", " ");
+            if (crudo.isEmpty()) continue;
+            // si el NIT va pegado a la línea, usa solo lo que va antes
+            java.util.regex.Matcher idm = PATRON_NIT_EN_LINEA.matcher(crudo);
+            if (idm.find()) {
+                if (idm.start() == 0) continue;
+                crudo = crudo.substring(0, idm.start()).trim();
+            }
+            crudo = crudo.replaceAll("\\s*\\d{7,}[\\d.\\-]*$", "");
+            if (!crudo.equals(lineas[i].trim().replaceAll("\\s+", " "))) {
+                crudo = crudo.replaceAll("\\.$", "").trim();
+            }
             if (crudo.isEmpty() || crudo.length() > 60) continue;
             String l = normalizar(crudo);
             if (esLineaId(l)) continue;

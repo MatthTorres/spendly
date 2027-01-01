@@ -130,6 +130,14 @@
     <string name="btn_cancelar">Cancelar</string>
     <string name="dlg_nuevo_tipo">Novo tipo de gasto</string>
     <string name="dlg_elegir_tipo">Escolha o tipo de gasto</string>
+    <string name="dlg_fuente_foto_t">Foto do recibo</string>
+    <string name="btn_cargar_foto">🖼 Carregar da galeria</string>
+    <string name="dlg_ilegible_t">Foto ilegível</string>
+    <string name="msg_ilegible_borrosa">A foto parece embaçada e não pôde ser lida. Tirou outra, carregue outra ou digite os dados manualmente.</string>
+    <string name="msg_ilegible">Não foi possível ler a foto. Tirou outra, carregue outra ou digite os dados manualmente.</string>
+    <string name="btn_tomar_otra">Tirar outra foto</string>
+    <string name="btn_cargar_otra">Carregar outra</string>
+    <string name="btn_manual">Digitar manualmente</string>
     <string name="btn_agregar">Adicionar</string>
 
     <!-- ===== Cuenta ===== -->
